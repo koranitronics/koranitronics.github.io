@@ -22,7 +22,8 @@
 <meta property="og:image:alt" content="Mahmoud Korany Abdelfattah">
 <meta name="twitter:image" content="images/og.jpg">
 <!-- Favicon مضمّن كـ SVG -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23150f26'/%3E%3Cpath d='M22 16v32M22 33l19-17M28 28l14 20' fill='none' stroke='%23d4b464' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='46' cy='16' r='3' fill='%238e6ee6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='200 112 648 800'%3E%3Cstyle%3E.k%7Bstroke:%233b2478%7D%40media %28prefers-color-scheme:dark%29%7B.k%7Bstroke:%23f2eff9%7D%7D%3C/style%3E%3Cdefs%3E%3Cmask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='1024' height='1024'%3E%3Crect width='1024' height='1024' fill='white'/%3E%3Cpath d='M 578 418 L 742 418 A 94 94 0 0 1 742 606 L 578 606 A 34 34 0 0 1 544 572 L 544 452 A 34 34 0 0 1 578 418 Z' fill='black'/%3E%3Crect x='340' y='452' width='220' height='36' rx='18' fill='black'/%3E%3Crect x='430' y='536' width='130' height='36' rx='18' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Cg class='k' mask='url%28%23m%29' stroke-width='176' stroke-linecap='round' fill='none'%3E%3Cline x1='300' y1='212' x2='300' y2='812'/%3E%3Cline x1='372' y1='512' x2='688' y2='228'/%3E%3Cline x1='372' y1='512' x2='688' y2='796'/%3E%3C/g%3E%3Cpath d='M 592 440 L 736 440 A 72 72 0 0 1 736 584 L 592 584 A 20 20 0 0 1 572 564 L 572 460 A 20 20 0 0 1 592 440 Z' fill='%23b8943a'/%3E%3Crect x='572' y='440' width='26' height='144' rx='10' fill='%2375570f' opacity='.45'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -51,6 +52,7 @@
   --gold-text:#e0c47c;     /* ذهبي للنصوص (تباين كافٍ) */
   --on-gold:#191308;
   --gold-rgb:212,180,100;
+  --logo-k:#f2eff9;        /* لون حرف K في اللوجو (الوضع الداكن) */
   --purple-rgb:132,100,224;
   --header-bg:rgba(11,10,16,.78);
   --danger:#f08a8a;
@@ -71,6 +73,7 @@
   --purple:#5a3bb0; --purple-deep:#3b2478; --purple-soft:#4b2e96;
   --gold:#b8943a; --gold-light:#d9bd72; --gold-deep:#8f6f1f; --gold-text:#75570f;
   --gold-rgb:150,115,30; --purple-rgb:90,59,176;
+  --logo-k:#3b2478;
   --header-bg:rgba(248,245,238,.85);
   --danger:#b3261e; --success:#1c6b3c;
   --shadow:0 20px 45px -28px rgba(45,28,90,.35);
@@ -142,7 +145,10 @@ html[lang="ar"] .eyebrow{letter-spacing:0;font-size:.95rem}
 .header.scrolled,.header.menu-open{background:var(--header-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:var(--border)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .logo{display:inline-flex;align-items:center;gap:.65rem;font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;font-weight:600;letter-spacing:.01em;direction:ltr}
-.logo svg{width:34px;height:34px}
+.logo-mark{width:30px;height:37px;flex-shrink:0}
+.logo-lg{font-size:1.7rem}
+.logo-lg .logo-mark{width:39px;height:48px}
+.footer-brand .brand-tag{font-family:'Inter',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.3em;color:var(--gold-text);margin-top:.7rem;direction:ltr}
 .logo b{font-weight:600;color:var(--gold-text)}
 .nav-links{display:flex;align-items:center;gap:1.7rem}
 .nav-links a{font-size:.94rem;color:var(--muted);position:relative;padding-block:.4rem;transition:color .3s}
@@ -178,7 +184,7 @@ html[lang="ar"] .hero h1{font-size:clamp(1.9rem,4.5vw,3.4rem);letter-spacing:0}
 .portrait::before{content:"";position:absolute;inset-block:14px -14px;inset-inline:14px -14px;border:1px solid rgba(var(--gold-rgb),.45);border-radius:var(--radius);z-index:-1}
 .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .portrait-ph{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1.2rem;text-align:center;padding:2rem;background:radial-gradient(circle at 50% 38%,rgba(var(--purple-rgb),.3),transparent 62%)}
-.portrait-ph svg{width:46%;height:auto}
+.portrait-ph svg{width:34%;height:auto}
 .portrait-ph span{font-family:'Playfair Display',Georgia,serif;font-size:1.25rem;letter-spacing:.02em;color:var(--gold-text);direction:ltr}
 .portrait.has-photo .portrait-ph{display:none}
 .portrait-cap{position:absolute;inset-inline:0;bottom:0;padding:3rem 1.4rem 1.2rem;background:linear-gradient(transparent,rgba(11,10,16,.88));color:#f2eff9;font-size:.88rem;line-height:1.5}
@@ -397,7 +403,7 @@ html[lang="ar"] .hero h1{font-size:clamp(1.9rem,4.5vw,3.4rem);letter-spacing:0}
   .podium>div:last-child{border-bottom:0}
   .nav-cta{display:none}
   .nav{gap:.5rem}.nav-actions{gap:.4rem}
-  .logo{font-size:1.2rem;gap:.5rem}.logo svg{width:30px;height:30px}
+  .logo{font-size:1.2rem;gap:.5rem}.logo-mark{width:26px;height:32px}
   .icon-btn{width:38px;height:38px}.lang-btn{padding-inline:.75rem}
   .card{padding:1.6rem}
   .why-card{flex-direction:column;gap:1.1rem}
@@ -422,13 +428,18 @@ html[lang="ar"] .hero h1{font-size:clamp(1.9rem,4.5vw,3.4rem);letter-spacing:0}
 </style>
 </head>
 <body>
+<!-- علامة Koranitronix (من ملفات images/brand) — لون الحرف من المتغير --logo-k -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs><mask id="kx-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="white"/><path d="M 578 418 L 742 418 A 94 94 0 0 1 742 606 L 578 606 A 34 34 0 0 1 544 572 L 544 452 A 34 34 0 0 1 578 418 Z" fill="black"/><rect x="340" y="452" width="220" height="36" rx="18" fill="black"/><rect x="430" y="536" width="130" height="36" rx="18" fill="black"/></mask></defs>
+  <symbol id="kx-mark" viewBox="200 112 648 800"><g mask="url(#kx-mask)" style="stroke:var(--logo-k)" stroke-width="176" stroke-linecap="round" fill="none"><line x1="300" y1="212" x2="300" y2="812"/><line x1="372" y1="512" x2="688" y2="228"/><line x1="372" y1="512" x2="688" y2="796"/></g><path d="M 592 440 L 736 440 A 72 72 0 0 1 736 584 L 592 584 A 20 20 0 0 1 572 564 L 572 460 A 20 20 0 0 1 592 440 Z" fill="#b8943a"/><rect x="572" y="440" width="26" height="144" rx="10" fill="#75570f" opacity=".45"/></symbol>
+</svg>
 <a class="skip" href="#main" data-i18n="skip"></a>
 
 <!-- ================= شريط التنقل ================= -->
 <header class="header" id="header">
   <nav class="nav container" data-i18n-aria="nav.label">
     <a class="logo" href="#home" aria-label="Koranitronix">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#150f26" stroke="#d4b464" stroke-opacity=".4"/><path d="M22 16v32M22 33l19-17M28 28l14 20" fill="none" stroke="#d4b464" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="16" r="3" fill="#8e6ee6"/></svg>
+      <svg class="logo-mark" aria-hidden="true"><use href="#kx-mark"/></svg>
       <span>Korani<b>tronix</b></span>
     </a>
     <ul class="nav-links" id="navLinks">
@@ -485,7 +496,7 @@ html[lang="ar"] .hero h1{font-size:clamp(1.9rem,4.5vw,3.4rem);letter-spacing:0}
       <figure class="portrait" id="portrait">
         <img id="portraitImg" alt="" hidden width="960" height="1200" fetchpriority="high">
         <div class="portrait-ph" aria-hidden="true">
-          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#150f26" stroke="#d4b464" stroke-opacity=".4"/><path d="M22 16v32M22 33l19-17M28 28l14 20" fill="none" stroke="#d4b464" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="16" r="3" fill="#8e6ee6"/></svg>
+          <svg viewBox="0 0 648 800"><use href="#kx-mark" width="648" height="800"/></svg>
           <span>Mahmoud Korany</span>
         </div>
         <figcaption class="portrait-cap" data-i18n="hero.portraitCap"></figcaption>
@@ -691,7 +702,8 @@ html[lang="ar"] .hero h1{font-size:clamp(1.9rem,4.5vw,3.4rem);letter-spacing:0}
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
-        <a class="logo" href="#home"><span>Korani<b>tronix</b></span></a>
+        <a class="logo logo-lg" href="#home" aria-label="Koranitronix"><svg class="logo-mark" aria-hidden="true"><use href="#kx-mark"/></svg><span>Korani<b>tronix</b></span></a>
+        <p class="brand-tag">ROBOTICS · STEM · CODING</p>
         <p data-i18n="footer.tagline"></p>
       </div>
       <nav class="footer-links" data-i18n-aria="footer.linksAria">

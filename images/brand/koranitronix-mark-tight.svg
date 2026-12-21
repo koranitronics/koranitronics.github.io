@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 112 648 800" width="648" height="800">
+  <defs>
+    <mask id="m2" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect x="0" y="0" width="1024" height="1024" fill="white"/>
+      <path d="M 578 418 L 742 418 A 94 94 0 0 1 742 606 L 578 606 A 34 34 0 0 1 544 572 L 544 452 A 34 34 0 0 1 578 418 Z" fill="black"/>
+      <rect x="340" y="452" width="220" height="36" rx="18" fill="black"/>
+      <rect x="430" y="536" width="130" height="36" rx="18" fill="black"/>
+    </mask>
+  </defs>
+  <g mask="url(#m2)" stroke="#3b2478" stroke-width="176" stroke-linecap="round" fill="none">
+    <line x1="300" y1="212" x2="300" y2="812"/>
+    <line x1="372" y1="512" x2="688" y2="228"/>
+    <line x1="372" y1="512" x2="688" y2="796"/>
+  </g>
+  <path d="M 592 440 L 736 440 A 72 72 0 0 1 736 584 L 592 584 A 20 20 0 0 1 572 564 L 572 460 A 20 20 0 0 1 592 440 Z" fill="#b8943a"/>
+  <rect x="572" y="440" width="26" height="144" rx="10" fill="#75570f" opacity=".45"/>
+</svg>
