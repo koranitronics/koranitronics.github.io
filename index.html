@@ -191,6 +191,15 @@ html[lang="ar"] .hero h1{font-size:clamp(1.9rem,4.5vw,3.4rem);letter-spacing:0}
 @keyframes heroIn{from{transform:translateY(10px)}to{transform:none}}
 .hero-series{display:inline-flex;align-items:center;gap:.4rem;margin-top:1.1rem;font-size:.93rem;font-weight:500;color:var(--gold-text);border-bottom:1px solid rgba(var(--gold-rgb),.45);padding-bottom:.1rem;transition:color .3s,border-color .3s}
 .hero-series:hover{color:var(--text);border-color:var(--gold)}
+/* سطر «تابعنا على» + أيقونات الحسابات (بنفسجي ودهبي) */
+.hero-follow{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem;margin-top:1.3rem;padding:.75rem 1rem;border:1px solid rgba(var(--gold-rgb),.3);border-radius:var(--radius-sm);background:rgba(var(--purple-rgb),.05);width:fit-content;max-width:100%}
+.hero-follow p{font-size:.93rem;font-weight:600;line-height:1.6}
+.hero-follow .handle{display:inline-block;direction:ltr;font-weight:500;color:var(--gold-text);font-size:.88rem}
+.follow-icons{display:flex;flex-wrap:wrap;gap:.5rem}
+.follow-icons a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--purple-soft);background:var(--surface);border:1px solid rgba(var(--gold-rgb),.45);transition:background-color .3s,color .3s,border-color .3s,transform .3s}
+.follow-icons a:hover,.follow-icons a:focus-visible{background:var(--purple);border-color:var(--purple);color:#fff;transform:translateY(-2px)}
+.follow-icons .icon{width:19px;height:19px}
+.nav-social{display:none}
 .hero-visual{position:relative;width:100%;max-width:430px;margin-inline:auto}
 .portrait{position:relative;margin:0;aspect-ratio:4/5;border-radius:var(--radius);overflow:hidden;background:linear-gradient(160deg,var(--surface),var(--surface-2));box-shadow:var(--shadow)}
 .portrait::before{content:"";position:absolute;inset-block:14px -14px;inset-inline:14px -14px;border:1px solid rgba(var(--gold-rgb),.45);border-radius:var(--radius);z-index:-1}
@@ -427,6 +436,8 @@ a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(var(-
   .menu-open .nav-links{display:flex}
   .nav-links a{display:block;padding:.9rem .2rem;border-bottom:1px solid var(--border);font-size:1rem}
   .nav-links a::after{display:none}
+  .nav-social{display:block;padding-top:1.1rem}
+  .nav-links .nav-social a{display:grid;padding:0;border:1px solid rgba(var(--gold-rgb),.45);font-size:inherit}
 }
 @media (max-width:900px){
   .hero-grid,.about-grid,.contact-grid,.play-grid{grid-template-columns:1fr}
@@ -521,6 +532,13 @@ a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(var(-
       <li id="navGallery" hidden><a href="#gallery" data-i18n="nav.gallery"></a></li>
       <li><a href="#faq" data-i18n="nav.faq"></a></li>
       <li><a href="#contact" data-i18n="nav.contact"></a></li>
+      <li class="nav-social"><div class="follow-icons" role="group" data-i18n-aria="nav.socialAria">
+        <a data-social="instagram" href="https://www.instagram.com/koranitronix/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7v.1"/></svg></a>
+        <a data-social="tiktok" href="https://www.tiktok.com/@koranitronix" target="_blank" rel="noopener" aria-label="TikTok"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.500a3.500 3.500 0 1 1-3.500-3.500M14 4c.3 2.400 1.900 4 4.500 4.300"/></svg></a>
+        <a data-social="youtube" href="https://www.youtube.com/@koranitronix" target="_blank" rel="noopener" aria-label="YouTube"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.200v5.600l5-2.800z"/></svg></a>
+        <a data-social="facebook" href="https://www.facebook.com/profile.php?id=61596665183175" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M15 8h-1.8a2.2 2.2 0 0 0-2.2 2.2V20.5M9.5 13.5H15"/></svg></a>
+        <a data-social="linkedin" href="https://www.linkedin.com/in/koranitronics" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.6v.1M12 16v-5.5M12 13a2 2 0 0 1 4 0v3"/></svg></a>
+      </div></li>
     </ul>
     <div class="nav-actions">
       <button class="icon-btn lang-btn" id="langBtn" type="button" data-i18n-aria="nav.langAria">
@@ -562,6 +580,17 @@ a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(var(-
         <a class="btn btn-ghost" href="#work" data-i18n="hero.cta2">شاهد الإنجازات</a>
       </div>
       <a class="hero-series hero-in" style="--d:120ms" href="#ibnak-saalak" data-i18n="hero.series">من الفيديوهات؟ شوف حلقات «ابنك سألك» ←</a>
+      <!-- حسابات التواصل: ظاهرة من أول شاشة (اللينكات مكتوبة هنا كمان عشان تشتغل حتى من غير جافاسكربت) -->
+      <div class="hero-follow hero-in" style="--d:140ms">
+        <p><span data-i18n="hero.follow">ابنك سألك؟ إحنا هنجاوبك… تابعنا على</span> <span class="handle">@koranitronix</span></p>
+        <div class="follow-icons" role="group" data-i18n-aria="nav.socialAria">
+          <a data-social="instagram" href="https://www.instagram.com/koranitronix/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7v.1"/></svg></a>
+          <a data-social="tiktok" href="https://www.tiktok.com/@koranitronix" target="_blank" rel="noopener" aria-label="TikTok"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.500a3.500 3.500 0 1 1-3.500-3.500M14 4c.3 2.400 1.900 4 4.500 4.300"/></svg></a>
+          <a data-social="youtube" href="https://www.youtube.com/@koranitronix" target="_blank" rel="noopener" aria-label="YouTube"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.200v5.600l5-2.800z"/></svg></a>
+          <a data-social="facebook" href="https://www.facebook.com/profile.php?id=61596665183175" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M15 8h-1.8a2.2 2.2 0 0 0-2.2 2.2V20.5M9.5 13.5H15"/></svg></a>
+          <a data-social="linkedin" href="https://www.linkedin.com/in/koranitronics" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.6v.1M12 16v-5.5M12 13a2 2 0 0 1 4 0v3"/></svg></a>
+        </div>
+      </div>
       <!-- الأرقام النهائية مكتوبة هنا، والعدّ مجرد تأثير فوقها -->
       <div class="stats hero-in" style="--d:160ms" id="stats">
         <div class="stat"><div class="stat-num ltr" data-count="200" data-suffix="+">200+</div><div class="stat-label" data-i18n="stats.0">برنامج تدريبي وورشة</div></div>
@@ -979,14 +1008,15 @@ var I18N = {
       desc: 'محمود قرني عبد الفتاح — مدرب روبوتيكس ومنسّق مسابقات في مركز صباح الأحمد للموهبة والإبداع (SACGC) بالكويت منذ 2017. 200+ برنامج تدريبي وورشة، 2,000+ مشارك، 200+ معلم ومدرب، وفرق ضمن أفضل 10 عالمياً في Robotex.'
     },
     skip: 'تخطَّ إلى المحتوى',
-    nav: { label:'التنقل الرئيسي', series:'ابنك سألك؟', about:'نبذة', services:'مجالات الخبرة', process:'بناء المسابقة', work:'الإنجازات', gallery:'المعرض', play:'جرّب اللعبة', faq:'الأسئلة', contact:'تواصل', cta:'تواصل معي', langLabel:'EN', langAria:'Switch to English', themeAria:'تبديل الوضع الفاتح والداكن', menuAria:'فتح القائمة' },
+    nav: { socialAria:'حساباتنا على مواقع التواصل', label:'التنقل الرئيسي', series:'ابنك سألك؟', about:'نبذة', services:'مجالات الخبرة', process:'بناء المسابقة', work:'الإنجازات', gallery:'المعرض', play:'جرّب اللعبة', faq:'الأسئلة', contact:'تواصل', cta:'تواصل معي', langLabel:'EN', langAria:'Switch to English', themeAria:'تبديل الوضع الفاتح والداكن', menuAria:'فتح القائمة' },
     hero: {
       eyebrow: 'مدرب روبوتيكس ومنسّق مسابقات روبوت',
       t1: 'أُعِدّ فرقاً تكتسح المنصات الوطنية وتصل إلى', t2: 'أفضل 10 عالمياً',
       sub: 'أعمل منذ 2017 في تعليم STEM والروبوتيكس بمركز صباح الأحمد للموهبة والإبداع (SACGC) بالكويت: أدرّب الفرق، أصمّم المسابقات وأديرها فنياً، أطوّر المناهج، وأؤهّل المعلمين والمدربين.',
       cta1: 'تواصل معي', cta2: 'شاهد الإنجازات',
       portraitAlt: 'محمود قرني عبد الفتاح', portraitCap: 'محمود قرني — مدرب روبوتيكس ومنسّق مسابقات', badge1: 'عالمياً في Sumo — Robotex International 2026', badge2: 'المراكز 1–3 في RoboMission Senior',
-      series: 'من الفيديوهات؟ شوف حلقات «ابنك سألك» ←'
+      series: 'من الفيديوهات؟ شوف حلقات «ابنك سألك» ←',
+      follow: 'ابنك سألك؟ إحنا هنجاوبك… تابعنا على'
     },
     about: {
       eyebrow: 'نبذة عني',
@@ -1115,14 +1145,15 @@ var I18N = {
       desc: 'Mahmoud Korany Abdelfattah — Robotics Instructor & Competition Coordinator at SACGC, Kuwait, since 2017. 200+ training programs and workshops, 2,000+ participants, 200+ educators trained, and teams ranked in the world Top 10 at Robotex.'
     },
     skip: 'Skip to content',
-    nav: { label:'Main navigation', series:'Your Kid Asked', about:'About', services:'Expertise', process:'Process', work:'Achievements', gallery:'Gallery', play:'Play the game', faq:'FAQ', contact:'Contact', cta:'Get in touch', langLabel:'عربي', langAria:'التبديل إلى العربية', themeAria:'Toggle light and dark mode', menuAria:'Toggle menu' },
+    nav: { socialAria:'Our social media accounts', label:'Main navigation', series:'Your Kid Asked', about:'About', services:'Expertise', process:'Process', work:'Achievements', gallery:'Gallery', play:'Play the game', faq:'FAQ', contact:'Contact', cta:'Get in touch', langLabel:'عربي', langAria:'التبديل إلى العربية', themeAria:'Toggle light and dark mode', menuAria:'Toggle menu' },
     hero: {
       eyebrow: 'Robotics Instructor & Competition Coordinator',
       t1: 'I coach teams that sweep national podiums and reach the', t2: 'world Top 10',
       sub: 'Since 2017 I have worked in STEM and robotics education at the Sabah Al-Ahmad Center for Giftedness and Creativity (SACGC) in Kuwait: coaching teams, designing and running robotics competitions, developing curricula, and training educators.',
       cta1: 'Get in touch', cta2: 'View Achievements',
       portraitAlt: 'Mahmoud Korany Abdelfattah', portraitCap: 'Mahmoud Korany — Robotics Instructor & Competition Coordinator', badge1: 'Worldwide in Sumo — Robotex International 2026', badge2: '1st–3rd in RoboMission Senior',
-      series: 'Came from the videos? Watch the "Your Kid Asked" episodes →'
+      series: 'Came from the videos? Watch the "Your Kid Asked" episodes →',
+      follow: 'Your kid asked? We\'ll answer. Follow us on'
     },
     about: {
       eyebrow: 'About',
@@ -1386,7 +1417,7 @@ function initNav(){
   /* تمييز رابط القسم الحالي */
   if ('IntersectionObserver' in window) {
     var links = {};
-    $$('#navLinks a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+    $$('#navLinks a[href^="#"]').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
     var spy = new IntersectionObserver(function(es){
       es.forEach(function(e){
         if (e.isIntersecting) { for (var k in links) links[k].classList.toggle('active', k === e.target.id); }
