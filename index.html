@@ -30,7 +30,7 @@
 <!-- الخطوط بتتحمّل من غير ما توقّف أول رسم للصفحة (النص بيظهر فوراً بخط النظام لحد ما الخط يوصل) -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;600;700&display=swap"></noscript>
-<link rel="preload" as="image" href="images/portrait.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="images/portrait-560.webp 560w, images/portrait.webp 800w" imagesizes="(max-width:767px) min(70vw,280px), 430px" type="image/webp" fetchpriority="high">
 <script>
 /* تطبيق اللغة والوضع المحفوظين قبل الرسم لتفادي الوميض.
    الوضع الفاتح هو الأساسي دايماً (مش بنعتمد على إعداد الجهاز)، والداكن بس لو الزائر اختاره بالزرار قبل كده */
@@ -180,6 +180,9 @@ html[lang="ar"] .eyebrow{letter-spacing:0;font-size:.95rem}
 [dir="rtl"] .hero{background:radial-gradient(900px 600px at 20% 20%,rgba(var(--purple-rgb),.2),transparent 65%),radial-gradient(700px 500px at 95% 90%,rgba(var(--gold-rgb),.08),transparent 60%),var(--bg)}
 #circuit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .hero-grid{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(1.5rem,4vw,4rem);align-items:center}
+/* على الديسكتوب: المحتوى بيبدأ من فوق بدل ما يتوسّط، فلما الخط يتحمّل والكلام يطول سطر
+   الصورة والعناصر اللي جنبه مايتحركوش (ده كان سبب Layout Shift في PageSpeed) */
+@media (min-width:901px){.hero{align-items:flex-start}.hero-grid{align-items:start}.hero-visual{margin-top:2.5rem}}
 .hero h1{font-size:clamp(2.1rem,4.4vw,3.5rem);letter-spacing:-.01em}
 html[lang="ar"] .hero h1{font-size:clamp(1.9rem,4.5vw,3.4rem);letter-spacing:0}
 .hero h1 em{font-style:normal;background:linear-gradient(120deg,var(--gold-light),var(--gold) 50%,var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -310,6 +313,7 @@ html[lang="en"] .series .sec-head h2 small{text-align:left}
 .series-has strong{font-weight:600;color:var(--text)}
 .ep-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem}
 .ep{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s}
+.ep-li{display:flex}.ep-li>.ep{flex:1;min-width:0}
 a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(var(--gold-rgb),.5);box-shadow:var(--glow)}
 .ep-cover{position:relative;aspect-ratio:9/16;background:#e6def8;overflow:hidden}
 .ep-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -613,7 +617,7 @@ a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(var(-
       <!-- صورتك: images/portrait.webp (أخف) و images/portrait.jpg للمتصفحات القديمة. لو الصورة مش موجودة يظهر شعار الموقع -->
       <figure class="portrait has-photo" id="portrait">
         <picture>
-          <source srcset="images/portrait.webp" type="image/webp">
+          <source srcset="images/portrait-560.webp 560w, images/portrait.webp 800w" sizes="(max-width:767px) min(70vw,280px), 430px" type="image/webp">
           <img id="portraitImg" src="images/portrait.jpg" alt="محمود قرني عبد اللطيف" width="960" height="1200" loading="eager" fetchpriority="high" decoding="async" onerror="this.hidden=true;document.getElementById('portrait').classList.remove('has-photo')">
         </picture>
         <div class="portrait-ph" aria-hidden="true">
@@ -1386,14 +1390,14 @@ function renderEpisodes(){
   grid.innerHTML = EPISODES.slice().sort(function(a,b){ return a.n - b.n; }).map(function(ep){
     var title = esc(ep[lang] || ep.ar), desc = esc(ep[lang + 'D'] || ep.arD), no = esc(t('series.epNo')) + ' ' + ep.n, soon = esc(t('series.soon'));
     var cover = ep.img
-      ? '<img src="' + esc(ep.img) + '" alt="" width="540" height="960" loading="lazy" decoding="async">'
+      ? '<img src="' + esc(ep.img) + '" srcset="' + esc(ep.img.replace('.webp', '-300.webp')) + ' 300w, ' + esc(ep.img) + ' 540w" sizes="(max-width:767px) 46vw, (max-width:1099px) 23vw, 230px" alt="" width="540" height="960" loading="lazy" decoding="async">'
       : '<span class="ep-ph" aria-hidden="true">' + (ep.n === 19 ? '<b>' + esc(ep.ar) + '</b><i>' + esc(I18N.ar.series.soon) + '</i>' : '<b>' + title + '</b><i>' + no + '</i>') + '</span>';
     var badge = ep.url || (!ep.img && ep.n === 19) ? '' : '<span class="ep-soon">' + soon + '</span>';
     var body = '<div class="ep-cover">' + cover + badge + '</div><div class="ep-body"><span class="ep-no">' + no + '</span><h3>' + title + '</h3><p>' + desc + '</p>' +
       (ep.url ? '<span class="sr">' + esc(t('series.newTab')) + '</span>' : (badge ? '' : '<span class="sr">' + soon + '</span>')) + '</div>';
     return ep.url
-      ? '<a class="ep" role="listitem" href="' + esc(ep.url) + '" target="_blank" rel="noopener">' + body + '</a>'
-      : '<div class="ep" role="listitem">' + body + '</div>';
+      ? '<div class="ep-li" role="listitem"><a class="ep" href="' + esc(ep.url) + '" target="_blank" rel="noopener">' + body + '</a></div>'
+      : '<div class="ep-li" role="listitem"><div class="ep">' + body + '</div></div>';
   }).join('');
 }
 
