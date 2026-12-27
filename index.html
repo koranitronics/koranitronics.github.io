@@ -584,7 +584,7 @@ a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(var(-
       <a class="hero-series hero-in" style="--d:120ms" href="#ibnak-saalak" data-i18n="hero.series">من الفيديوهات؟ شوف حلقات «ابنك سألك» ←</a>
       <!-- حسابات التواصل: ظاهرة من أول شاشة (اللينكات مكتوبة هنا كمان عشان تشتغل حتى من غير جافاسكربت) -->
       <div class="hero-follow hero-in" style="--d:140ms">
-        <p><span data-i18n="hero.follow">ابنك سألك؟ إحنا هنجاوبك… تابعنا على</span> <span class="handle">@koranitronix</span></p>
+        <p><span data-i18n="hero.follow">عايز تفهم ابنك بيسأل عن إيه؟ تابعنا على</span> <span class="handle">@koranitronix</span></p>
         <div class="follow-icons" role="group" data-i18n-aria="nav.socialAria">
           <a data-social="instagram" href="https://www.instagram.com/koranitronix/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7v.1"/></svg></a>
           <a data-social="tiktok" href="https://www.tiktok.com/@koranitronix" target="_blank" rel="noopener" aria-label="TikTok"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.500a3.500 3.500 0 1 1-3.500-3.500M14 4c.3 2.400 1.900 4 4.500 4.300"/></svg></a>
@@ -640,7 +640,7 @@ a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(var(-
   <div class="container">
     <div class="sec-head reveal">
       <p class="eyebrow" data-i18n="series.eyebrow">سلسلة فيديو</p>
-      <h2><span data-i18n="series.title">ابنك سألك؟</span><small lang="ar" dir="rtl">ابنك سألك؟</small></h2>
+      <h2><span data-i18n="series.title">ابنك سألك؟</span><small lang="ar" dir="rtl" id="seriesArName"></small></h2>
       <p data-i18n="series.lead">أسئلة أطفالك عن الروبوتات والإلكترونيات والبرمجة… نجاوب عنها في دقيقة، بكلام تقدر تقوله لهم.</p>
     </div>
     <h3 class="series-has-t reveal" data-i18n="series.hasT">كل حلقة فيها:</h3>
@@ -1018,7 +1018,7 @@ var I18N = {
       cta1: 'تواصل معي', cta2: 'شاهد الإنجازات',
       portraitAlt: 'محمود قرني عبد الفتاح', portraitCap: 'محمود قرني — مدرب روبوتيكس ومنسّق مسابقات', badge1: 'عالمياً في Sumo — Robotex International 2026', badge2: 'المراكز 1–3 في RoboMission Senior',
       series: 'من الفيديوهات؟ شوف حلقات «ابنك سألك» ←',
-      follow: 'ابنك سألك؟ إحنا هنجاوبك… تابعنا على'
+      follow: 'عايز تفهم ابنك بيسأل عن إيه؟ تابعنا على'
     },
     about: {
       eyebrow: 'نبذة عني',
@@ -1155,7 +1155,7 @@ var I18N = {
       cta1: 'Get in touch', cta2: 'View Achievements',
       portraitAlt: 'Mahmoud Korany Abdelfattah', portraitCap: 'Mahmoud Korany — Robotics Instructor & Competition Coordinator', badge1: 'Worldwide in Sumo — Robotex International 2026', badge2: '1st–3rd in RoboMission Senior',
       series: 'Came from the videos? Watch the "Your Kid Asked" episodes →',
-      follow: 'Your kid asked? We\'ll answer. Follow us on'
+      follow: 'Want to know what your kid is asking about? Follow us on'
     },
     about: {
       eyebrow: 'About',
@@ -1376,6 +1376,7 @@ function applyLang(l){
   $$('[aria-invalid]').forEach(function(e){ e.removeAttribute('aria-invalid'); });
   var pi = $('#portraitImg'); if (pi) pi.alt = t('hero.portraitAlt');
   renderEpisodes();
+  $('#seriesArName').textContent = l === 'en' ? 'ابنك سألك؟' : '';
   if (gallery) gallery.render();
   if (game) game.refresh();
   if (track) track.layout();
@@ -1439,23 +1440,8 @@ function initReveal(){
 }
 
 function initCounters(){
-  var nums = $$('[data-count]');
-  function finish(el){ el.textContent = el.getAttribute('data-count') + el.getAttribute('data-suffix'); }
-  if (reduceMotion || !('IntersectionObserver' in window)) { nums.forEach(finish); return; }
-  function run(el){
-    var end = +el.getAttribute('data-count'), suf = el.getAttribute('data-suffix'), dur = 1900, t0 = null;
-    function step(ts){
-      if (t0 === null) t0 = ts;
-      var p = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(end * e) + suf;
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-  var io = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
-  }, { threshold:.6 });
-  nums.forEach(function(n){ io.observe(n); });
+  /* الأرقام بتظهر بقيمتها الحقيقية على طول (من غير حركة عدّ من الصفر) */
+  $$('[data-count]').forEach(function(el){ el.textContent = el.getAttribute('data-count') + el.getAttribute('data-suffix'); });
 }
 
 function initFaq(){
