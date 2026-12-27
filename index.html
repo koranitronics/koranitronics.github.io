@@ -37,6 +37,14 @@
 (function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('kx-theme'),l=localStorage.getItem('kx-lang');if(t==='dark'){d.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#0b0a10';}if(l==='en'){d.lang='en';d.dir='ltr';}}catch(e){}})();
 </script>
 <style>
+/* خط بديل مظبوط على مقاس IBM Plex Sans Arabic: بيظهر لحظة لحد ما خط جوجل يوصل،
+   وبنفس الطول والعرض تقريباً، فالعنوان والكلام مايتزحزحوش (Layout Shift) لما الخط يتبدّل */
+@font-face{font-family:'KXF DejaVu';src:local('DejaVu Sans'), local('DejaVuSans');font-weight:100 500;size-adjust:92.8%;ascent-override:116.9%;descent-override:44.7%;line-gap-override:0%}
+@font-face{font-family:'KXF DejaVu';src:local('DejaVu Sans Bold'), local('DejaVuSans-Bold');font-weight:600 900;size-adjust:81.8%;ascent-override:132.6%;descent-override:50.7%;line-gap-override:0%}
+@font-face{font-family:'KXF System';src:local('Segoe UI'), local('SegoeUI');font-weight:100 500;ascent-override:108.5%;descent-override:41.5%;line-gap-override:0%}
+@font-face{font-family:'KXF System';src:local('Segoe UI Semibold'), local('SegoeUI-Semibold');font-weight:600 900;ascent-override:108.5%;descent-override:41.5%;line-gap-override:0%}
+@font-face{font-family:'KXF Alt';src:local('Geeza Pro'), local('GeezaPro'), local('Noto Sans Arabic'), local('NotoSansArabic-Regular'), local('Tahoma'), local('Arial');font-weight:100 500;ascent-override:108.5%;descent-override:41.5%;line-gap-override:0%}
+@font-face{font-family:'KXF Alt';src:local('Geeza Pro Bold'), local('GeezaPro-Bold'), local('Noto Sans Arabic Bold'), local('NotoSansArabic-Bold'), local('Tahoma Bold'), local('Tahoma-Bold'), local('Arial Bold'), local('Arial-BoldMT');font-weight:600 900;ascent-override:108.5%;descent-override:41.5%;line-gap-override:0%}
 /* ==========================================================
    1) الألوان والمتغيرات — عدّل لوحة الألوان من هنا فقط
    ========================================================== */
@@ -84,8 +92,8 @@
   --shadow:0 20px 45px -28px rgba(45,28,90,.35);
 }
 html[lang="ar"]{
-  --font-body:'IBM Plex Sans Arabic','Inter',system-ui,sans-serif;
-  --font-head:'IBM Plex Sans Arabic','Playfair Display',serif;
+  --font-body:'IBM Plex Sans Arabic','KXF System','KXF Alt','KXF DejaVu','Inter',system-ui,sans-serif;
+  --font-head:'IBM Plex Sans Arabic','KXF System','KXF Alt','KXF DejaVu','Playfair Display',serif;
 }
 
 /* ==========================================================
@@ -182,7 +190,7 @@ html[lang="ar"] .eyebrow{letter-spacing:0;font-size:.95rem}
 .hero-grid{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(1.5rem,4vw,4rem);align-items:center}
 /* على الديسكتوب: المحتوى بيبدأ من فوق بدل ما يتوسّط، فلما الخط يتحمّل والكلام يطول سطر
    الصورة والعناصر اللي جنبه مايتحركوش (ده كان سبب Layout Shift في PageSpeed) */
-@media (min-width:901px){.hero{align-items:flex-start}.hero-grid{align-items:start}.hero-visual{margin-top:2.5rem}}
+@media (min-width:901px){.hero{align-items:flex-start}.hero-grid{align-items:start}.hero-visual{margin-top:2.5rem}.hero-follow{width:100%;flex-wrap:nowrap;justify-content:space-between}.hero-follow p{flex:1;min-width:0}.hero-follow .follow-icons{flex-wrap:nowrap;flex-shrink:0}}
 .hero h1{font-size:clamp(2.1rem,4.4vw,3.5rem);letter-spacing:-.01em}
 html[lang="ar"] .hero h1{font-size:clamp(1.9rem,4.5vw,3.4rem);letter-spacing:0}
 .hero h1 em{font-style:normal;background:linear-gradient(120deg,var(--gold-light),var(--gold) 50%,var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
