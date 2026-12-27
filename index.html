@@ -353,6 +353,14 @@ a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(var(-
 /* ==========================================================
    8) التواصل
    ========================================================== */
+.who-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,3vw,1.6rem);margin-bottom:clamp(1.5rem,4vw,2.6rem)}
+.who-card{display:flex;flex-direction:column;align-items:flex-start}
+.who-card .ico-box{margin-bottom:1rem}
+.who-tag{font-size:.8rem;font-weight:600;letter-spacing:.04em;color:var(--gold-text);margin-bottom:.45rem}
+.who-card h3{font-size:clamp(1.1rem,2vw,1.3rem);line-height:1.5;margin-bottom:.55rem}
+.who-desc{color:var(--muted);font-size:.95rem;margin-bottom:1.3rem}
+.who-card .btn{margin-top:auto;white-space:normal;text-align:center}
+@media (max-width:767px){.who-grid{grid-template-columns:1fr}.who-card .btn{width:100%}}
 .contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(1.5rem,4vw,3rem);align-items:start}
 .contact-list li{display:flex;align-items:center;gap:1rem;padding-block:1rem;border-bottom:1px solid var(--border)}
 .contact-list .ico-box{width:44px;height:44px;margin:0;flex-shrink:0;border-radius:12px}
@@ -811,6 +819,23 @@ a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(var(-
       <h2 data-i18n="contact.title"></h2>
       <p data-i18n="contact.sub"></p>
     </div>
+    <!-- كارتين حسب الزائر: كل واحد بيفتح واتساب برسالة جاهزة مختلفة (النصوص في I18N.who) -->
+    <div class="who-grid">
+      <div class="card who-card reveal" style="--d:0ms">
+        <span class="ico-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9.5 21v-5h5v5M9 11h.01M15 11h.01"/></svg></span>
+        <p class="who-tag" data-i18n="who.org.tag">للمدارس والجهات</p>
+        <h3 data-i18n="who.org.title">للتدريب والاستشارات، تواصل معي</h3>
+        <p class="who-desc" data-i18n="who.org.desc">إعداد فرق المسابقات، تأهيل المعلمين (ToT)، وتنظيم البطولات.</p>
+        <a class="btn btn-gold" id="who-org" href="https://wa.me/96569911190" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.2 19z"/></svg><span data-i18n="who.btn">كلّمني على واتساب</span></a>
+      </div>
+      <div class="card who-card reveal" style="--d:100ms">
+        <span class="ico-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="6.5" r="2.5"/><circle cx="16.5" cy="9.5" r="2"/><path d="M4 20v-3.5A4.5 4.5 0 0 1 8.5 12a4.5 4.5 0 0 1 4.5 4.5V20M13.5 20v-2.5a3 3 0 0 1 6 0V20"/></svg></span>
+        <p class="who-tag" data-i18n="who.parents.tag">للأهالي</p>
+        <h3 data-i18n="who.parents.title">عايز ابنك يتعلم الروبوتيكس عملياً؟ تواصل معي</h3>
+        <p class="who-desc" data-i18n="who.parents.desc">ابعتلي سن ابنك واهتماماته، وأقولك الخطوة المناسبة ليه.</p>
+        <a class="btn btn-gold" id="who-parents" href="https://wa.me/96569911190" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.2 19z"/></svg><span data-i18n="who.btn">كلّمني على واتساب</span></a>
+      </div>
+    </div>
     <div class="contact-grid">
       <div class="card reveal">
         <ul class="contact-list">
@@ -1132,6 +1157,13 @@ var I18N = {
       sub: 'شاركني هدفك — إعداد فريق مسابقة، تأهيل معلمين (ToT)، تنظيم بطولة، أو تدريب طلابي — وسأعود إليك بالخطوة الأنسب.',
       email:'البريد الإلكتروني', whatsapp:'واتساب / هاتف', profile:'الملف المهني', location:'الموقع', locationV:'دولة الكويت', waBtn:'تواصل عبر واتساب'
     },
+    who: {
+      btn: 'كلّمني على واتساب',
+      org: { tag:'للمدارس والجهات', title:'للتدريب والاستشارات، تواصل معي', desc:'إعداد فرق المسابقات، تأهيل المعلمين (ToT)، وتنظيم البطولات.',
+             msg:'مرحبًا أ. محمود، أنا من (اسم المدرسة أو الجهة) ومهتم بالتدريب والاستشارات في الروبوتيكس.' },
+      parents: { tag:'للأهالي', title:'عايز ابنك يتعلم الروبوتيكس عملياً؟ تواصل معي', desc:'ابعتلي سن ابنك واهتماماته، وأقولك الخطوة المناسبة ليه.',
+             msg:'مرحبًا أ. محمود، عايز ابني يتعلم الروبوتيكس عمليًا. سنه: ' }
+    },
     form: {
       name:'الاسم', namePh:'اسمك الكريم', contact:'البريد الإلكتروني أو الهاتف', contactPh:'name@example.com / +965…', msg:'الرسالة', msgPh:'كيف يمكنني مساعدتك؟', send:'إرسال الرسالة',
       ok:'شكراً لك. تم تجهيز رسالتك وفتح واتساب لإرسالها — سأرد عليك في أقرب وقت.',
@@ -1269,6 +1301,13 @@ var I18N = {
       sub: 'Tell me your goal — a competition team, educator training (ToT), competition management, or a school program — and I will come back with the right next step.',
       email:'Email', whatsapp:'WhatsApp / Phone', profile:'Professional profile', location:'Location', locationV:'State of Kuwait', waBtn:'Chat on WhatsApp'
     },
+    who: {
+      btn: 'Message me on WhatsApp',
+      org: { tag:'For schools & organizations', title:'For training and consulting, get in touch', desc:'Competition teams, educator training (ToT) and competition management.',
+             msg:'Hello Mr. Mahmoud, I am from (school or organization name) and I am interested in robotics training and consulting.' },
+      parents: { tag:'For parents', title:'Want your child to learn robotics hands-on? Get in touch', desc:'Tell me your child\'s age and interests, and I will suggest the right next step.',
+             msg:'Hello Mr. Mahmoud, I would like my child to learn robotics hands-on. Age: ' }
+    },
     form: {
       name:'Name', namePh:'Your name', contact:'Email or phone', contactPh:'name@example.com / +965…', msg:'Message', msgPh:'How can I help?', send:'Send Message',
       ok:'Thank you. Your message is ready and WhatsApp has been opened to send it — I will reply as soon as possible.',
@@ -1376,6 +1415,7 @@ function applyLang(l){
   $$('[aria-invalid]').forEach(function(e){ e.removeAttribute('aria-invalid'); });
   var pi = $('#portraitImg'); if (pi) pi.alt = t('hero.portraitAlt');
   renderEpisodes();
+  ['org','parents'].forEach(function(k){ $('#who-' + k).href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(t('who.' + k + '.msg')); });
   $('#seriesArName').textContent = l === 'en' ? 'ابنك سألك؟' : '';
   if (gallery) gallery.render();
   if (game) game.refresh();
