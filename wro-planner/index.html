@@ -1,0 +1,1826 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>WRO Mat Planner — مخطّط ملعب WRO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --violet:#3B2478; --gold:#B8943A; --gold-soft:#e9d9ae;
+  --cream:#F8F5EE; --ink:#1B1628; --dark:#0B0A10;
+  --bg:var(--cream); --surface:#fffdf7; --surface-2:#f1ebdd; --text:var(--ink);
+  --muted:#6b6378; --line:#ddd3bd; --accent:var(--violet); --accent-text:#fff;
+  --danger:#b3261e; --ok:#1e7d46; --shadow:0 10px 30px rgba(27,22,40,.12);
+  --stage-bg:#1B1628;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:var(--dark); --surface:#17131f; --surface-2:#201a2e; --text:#f3eee2;
+    --muted:#a99fc0; --line:#352c4d; --accent:var(--gold); --accent-text:var(--ink);
+    --gold-soft:#4a3d1e; --shadow:0 10px 30px rgba(0,0,0,.45); --stage-bg:#0B0A10;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px}
+.num{font-family:Inter,"IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed}
+.wrap{max-width:1440px;margin:0 auto;padding:14px clamp(10px,2.5vw,28px) 34px}
+
+/* ---------- header ---------- */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:6px 2px 14px}
+.brand-mark{flex:0 0 auto;display:block;line-height:0;--logo-k:var(--violet)}
+.brand-mark svg{width:38px;height:47px;display:block}
+@media (prefers-color-scheme:dark){.brand-mark{--logo-k:var(--cream)}}
+h1{font-size:clamp(21px,3.4vw,30px);margin:0;line-height:1.25}
+h1 .en{font-family:"Playfair Display",Georgia,serif;font-weight:700}
+html[lang="en"] h1,html[lang="en"] h2{font-family:"Playfair Display",Georgia,serif}
+.sub b,footer b{font-family:"Playfair Display",Georgia,serif;font-weight:700}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.sub b{color:var(--gold)}
+.head-stats{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px;font-size:13.5px;display:flex;gap:7px;align-items:center;min-height:36px;
+}
+.chip b{color:var(--accent)}
+@media (prefers-color-scheme:dark){.chip b{color:var(--gold)}}
+
+/* ---------- toolbar ---------- */
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:9px;box-shadow:var(--shadow);margin-bottom:12px;
+}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{
+  border:0;background:transparent;border-radius:9px;padding:7px 11px;font-weight:600;font-size:14.5px;color:var(--muted);
+  display:flex;align-items:center;gap:7px;
+}
+.seg button[aria-pressed="true"]{background:var(--violet);color:#fff;box-shadow:0 3px 10px rgba(59,36,120,.35)}
+.btn{
+  border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:7px 10px;
+  font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;
+}
+.btn:hover{border-color:var(--gold)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.primary{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1d1607}
+.btn.danger{color:var(--danger)}
+.btn.icon{padding:7px 11px;min-width:42px;justify-content:center}
+.spacer{flex:1}
+.zoom-label{min-width:48px;text-align:center;font-weight:700}
+.toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:11px;background:var(--surface);font-weight:600;font-size:14.5px;min-height:40px;cursor:pointer}
+.toggle input{width:19px;height:19px;accent-color:var(--violet);margin:0}
+
+/* ---------- layout: steps beside the mat, the rest in columns below ---------- */
+.main-row{display:grid;grid-template-columns:minmax(340px,38fr) minmax(0,62fr);gap:14px;align-items:stretch}
+.stage-col{min-width:0;display:flex;flex-direction:column}
+.below-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start;margin-top:14px}
+@media (max-width:1280px){.below-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){
+  .main-row{grid-template-columns:minmax(0,1fr)}
+  .stage-col{order:1}
+  .steps-card{order:2}
+}
+@media (max-width:640px){.below-grid{grid-template-columns:minmax(0,1fr)}}
+.hint{
+  display:flex;gap:9px;align-items:flex-start;background:var(--surface);
+  border:1px solid var(--line);border-inline-start:4px solid var(--gold);
+  border-radius:12px;padding:10px 14px;font-size:14.5px;margin-bottom:10px;line-height:1.65;
+}
+.hint .dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-top:8px}
+
+/* ---------- stage ---------- */
+.stage{
+  position:relative;overflow:hidden;border-radius:16px;background:var(--stage-bg);
+  border:2px solid var(--violet);box-shadow:var(--shadow);
+  touch-action:none;user-select:none;-webkit-user-select:none;direction:ltr;container-type:inline-size;
+}
+.stage.pan{cursor:grab}.stage.pan:active{cursor:grabbing}
+.stage:not(.pan){cursor:crosshair}
+.world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.world img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+.world svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.coord-chip{
+  position:absolute;bottom:10px;left:10px;z-index:6;direction:rtl;
+  background:rgba(11,10,16,.82);color:#f8f5ee;border:1px solid rgba(184,148,58,.65);
+  border-radius:10px;padding:5px 12px;font-size:13.5px;pointer-events:none;min-height:32px;display:flex;align-items:center;gap:6px;
+}
+.mat-label{
+  position:absolute;top:10px;left:10px;z-index:6;direction:rtl;
+  background:rgba(59,36,120,.9);color:#fff;border-radius:10px;padding:5px 12px;font-size:13.5px;font-weight:600;pointer-events:none;min-height:32px;display:flex;align-items:center;gap:7px;
+}
+.mat-label .gold{color:var(--gold-soft)}
+
+/* robot: top-view LEGO build (SVG), front = +x, footprint = robot L x W.
+   Draggable: it takes the pointer itself (the stage also hit-tests its
+   footprint geometrically in robotHit, padded for touch). */
+.robot{
+  position:absolute;z-index:5;border-radius:14px;cursor:grab;
+  transform:translate(-50%,-50%);
+}
+.robot.dragging{cursor:grabbing}
+/* numbered points draw ABOVE the robot so the start point (under its body)
+   and any waypoint near it stay visible; only the point circles take taps */
+.points-overlay{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:6;pointer-events:none}
+.robot.dragging,.robot:focus-visible{outline:2.5px dashed var(--gold);outline-offset:4px}
+.robot svg{
+  width:100%;height:100%;display:block;overflow:visible;pointer-events:none;
+  filter:drop-shadow(0 4px 6px rgba(11,10,16,.45));
+}
+
+/* ---------- simulation bar ---------- */
+.simbar{
+  margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:11px 13px;box-shadow:var(--shadow);
+}
+.sim-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.play-btn{
+  width:52px;height:52px;border-radius:50%;border:0;background:var(--violet);color:#fff;
+  font-size:20px;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 5px 16px rgba(59,36,120,.4);
+}
+.play-btn:disabled{opacity:.4;box-shadow:none;cursor:not-allowed}
+.sim-progress{flex:1;min-width:130px}
+input[type=range]{width:100%;accent-color:var(--violet);height:36px;margin:0;cursor:pointer}
+.sim-read{font-size:14px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.sim-read b{color:var(--text)}
+.speed-box{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.speed-box input[type=range]{width:110px}
+
+/* ---------- cards below the main row ---------- */
+.export-card .export-row .btn{flex:1 1 46%;justify-content:center;text-align:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.card h2 .n{
+  width:26px;height:26px;border-radius:8px;background:var(--violet);color:#fff;flex:0 0 auto;
+  display:grid;place-items:center;font-family:Inter,sans-serif;font-size:14px;font-weight:800;
+}
+.card .desc{color:var(--muted);font-size:13.5px;line-height:1.65;margin:0 0 12px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field input[type=number],.field select,.field input[type=text]{
+  width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);padding:7px 11px;font-size:15.5px;
+}
+.field input:focus,.field select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row .btn{flex:1;justify-content:center}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:9px}
+
+/* results */
+.big-result{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big-result .val{font-family:Inter,sans-serif;font-size:40px;font-weight:800;color:var(--accent);line-height:1.1}
+@media (prefers-color-scheme:dark){.big-result .val{color:var(--gold)}}
+.big-result .unit{font-size:16px;color:var(--muted);font-weight:600}
+.kv{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:14.5px;margin-top:10px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:700;text-align:end}
+.empty{color:var(--muted);font-size:14.5px;line-height:1.75;border:1.5px dashed var(--line);border-radius:12px;padding:13px;text-align:center}
+
+/* table */
+.table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{color:var(--muted);font-weight:600;text-align:start;padding:7px 5px;border-bottom:2px solid var(--line)}
+td{padding:7px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.current td{background:var(--gold-soft);font-weight:700}
+tr.total td{border-top:2px solid var(--gold);border-bottom:0;font-weight:800}
+.turn-left{color:var(--ok);font-weight:700}.turn-right{color:var(--danger);font-weight:700}
+
+/* ---------- SPIKE steps (first, sticky) ---------- */
+.steps-card{margin:0;padding:12px 14px;border:2px solid var(--violet);display:flex;flex-direction:column;min-width:0}
+.steps-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.steps-head h2{font-size:18px;margin:0;display:flex;align-items:center;gap:8px}
+.steps-head h2 .en{font-family:"Playfair Display",Georgia,serif;font-weight:700;color:var(--accent)}
+@media (prefers-color-scheme:dark){.steps-head h2 .en{color:var(--gold)}}
+.steps-head .seg button{padding:6px 13px;font-size:14px}
+.blocks-scroll{
+  margin-top:10px;flex:1;min-height:210px;overflow:auto;
+  padding:11px 9px 9px;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:14px;scrollbar-width:thin;
+}
+.blocks-scroll.is-blocks{
+  --canvas:#f4f4f1;
+  background:
+    radial-gradient(circle,rgba(27,22,40,.16) 1px,transparent 1.4px) 0 0/18px 18px,
+    var(--canvas);
+}
+@media (prefers-color-scheme:dark){
+  .blocks-scroll.is-blocks{
+    --canvas:#1d1929;
+    background:
+      radial-gradient(circle,rgba(248,245,238,.14) 1px,transparent 1.4px) 0 0/18px 18px,
+      var(--canvas);
+  }
+}
+/* SPIKE Prime blocks, drawn after the real app: Movement magenta,
+   Motors blue, Events yellow hat; wheel icon left, white value fields,
+   darker dropdown fields, bottom bump + top notch so they stack. */
+.blocks{display:flex;flex-direction:column;align-items:stretch;gap:0;direction:ltr;padding:4px 4px 8px 2px}
+/* rows touch: the note sits in its own side column and never
+   separates one block from the next, so the stack interlocks */
+.blk-row{
+  display:grid;grid-template-columns:minmax(0,1fr) 102px;
+  align-items:center;column-gap:9px;margin:0;
+}
+.blk-row+.blk-row{margin-top:-1px}
+.blk{
+  --blk:#e91e9c; /* Movement magenta */
+  position:relative;display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;
+  justify-self:start;max-width:100%;min-height:34px;padding:5px 10px 5px 7px;color:#fff;
+  background:var(--blk);border-radius:7px;
+  font-family:Inter,sans-serif;font-weight:600;font-size:13.5px;line-height:1.3;
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.blk::before{ /* top notch the previous block's bump sits in */
+  content:"";position:absolute;left:14px;top:0;width:22px;height:5px;
+  background:var(--canvas,#f4f4f1);border-radius:0 0 5px 5px;
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.28);
+}
+.blk::after{ /* bottom bump, painted over the next block's notch */
+  content:"";position:absolute;left:14px;bottom:-5px;width:22px;height:6px;z-index:2;
+  background:var(--blk);border-radius:0 0 5px 5px;
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.20);
+}
+.blk.motors{--blk:#0b8bf0} /* Motors blue */
+.blk.start{
+  --blk:#ffc500; /* Events yellow */
+  color:#4a3600;min-height:37px;padding-inline-start:13px;
+  border-radius:20px 20px 7px 7px;
+}
+.blk.start::before{display:none}
+.blk-play{
+  width:0;height:0;flex:0 0 auto;margin-inline-end:2px;
+  border-top:6px solid transparent;border-bottom:6px solid transparent;
+  border-left:10px solid #fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));
+}
+.blk-icon{width:20px;height:20px;flex:0 0 auto;display:block}
+.blk-field{
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  background:rgba(0,0,0,.24);border-radius:999px;padding:1px 7px;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.35);
+}
+.blk-field .caret{font-size:10px;opacity:.9}
+.blk-val{
+  display:inline-flex;align-items:center;white-space:nowrap;
+  background:#fff;color:#1c1c22;border-radius:999px;padding:1px 8px;font-weight:700;
+  font-variant-numeric:tabular-nums;box-shadow:inset 0 2px 4px rgba(11,10,16,.28);
+}
+.blk.current{outline:3px solid var(--gold);outline-offset:1px;transform:translateX(4px);z-index:3}
+.blk-step{
+  position:absolute;top:-7px;right:-4px;z-index:4;
+  width:19px;height:19px;border-radius:50%;display:grid;place-items:center;
+  background:var(--ink);color:var(--cream);border:2px solid var(--gold);
+  font-family:Inter,sans-serif;font-size:11px;font-weight:800;
+}
+.blk-note{
+  direction:rtl;text-align:left;min-width:0;
+  color:var(--muted);font-size:12px;line-height:1.4;
+}
+.blk-note b{color:var(--text)}
+.blocks-empty{margin-top:14px}
+.blocks-scroll{display:flex;flex-direction:column}
+.blocks-scroll>.empty{margin:auto 0;width:100%}
+.export-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:10px}
+.export-row .btn{padding:6px 12px;font-size:13.5px;min-height:38px}
+.export-label{font-weight:700;font-size:14px}
+.mini-field{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;font-weight:600;color:var(--muted)}
+.mini-field select,.mini-field input{
+  min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--bg);
+  padding:4px 8px;font-size:14.5px;font-weight:700;color:var(--text);
+}
+.mini-field input{width:66px}
+.spike-how{margin-top:9px;font-size:13.5px;color:var(--muted);line-height:1.75}
+.spike-how summary{cursor:pointer;font-weight:700;color:var(--text)}
+.spike-how b{color:var(--gold)}
+
+@media (max-width:980px){.blocks-scroll{flex:none;max-height:52vh;min-height:0}}
+footer{margin-top:20px;color:var(--muted);font-size:13px;line-height:1.8;text-align:center}
+footer b{color:var(--gold)}
+.kx-follow{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kx-follow .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--violet);background:var(--surface);border:1px solid rgba(184,148,58,.45);transition:background-color .2s,color .2s,border-color .2s}
+.kx-follow .ic:hover,.kx-follow .ic:focus-visible{background:var(--violet);border-color:var(--violet);color:#fff}
+.kx-follow .icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.kx-site{font-family:Inter,sans-serif;font-weight:600;font-size:14px;color:var(--violet);text-decoration:none;padding:8px 6px;direction:ltr}
+.kx-site:hover{color:var(--gold)}
+@media (prefers-color-scheme:dark){.kx-follow .ic{color:var(--cream)}.kx-site{color:var(--gold)}.kx-site:hover{color:var(--cream)}}
+.toast{
+  position:fixed;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  inset-inline:0;margin:auto;width:fit-content;max-width:92vw;z-index:50;
+  background:var(--ink);color:var(--cream);border:1px solid var(--gold);border-radius:12px;
+  padding:11px 20px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:var(--shadow);
+}
+.toast.show{opacity:1}
+.coord-entry{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 13px;box-shadow:var(--shadow);font-size:14.5px;font-weight:600}
+.coord-entry input{width:92px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 10px;font-size:15.5px}
+.coord-entry .desc{color:var(--muted);font-weight:400;font-size:13.5px}
+/* ---------- language switcher ---------- */
+.lang-seg{border:2px solid var(--gold);background:var(--surface);box-shadow:var(--shadow)}
+.lang-seg button{font-size:14.5px;padding:7px 12px}
+.lang-seg button[aria-pressed="true"]{background:var(--gold);color:#1d1607;box-shadow:0 3px 10px rgba(184,148,58,.45)}
+html[lang="en"] body{font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}
+html[lang="en"] .blk-note{direction:ltr}
+html[dir="ltr"] .coord-chip,html[dir="ltr"] .mat-label{direction:ltr}
+@media (max-width:560px){
+  h1{font-size:20px}
+  .seg button{padding:7px 11px;font-size:14px}
+  .head-stats{margin-inline-start:0}
+  .big-result .val{font-size:34px}
+  .speed-box input[type=range]{width:84px}
+  .steps-card{padding:10px}
+  .blocks-scroll{flex:none;max-height:48vh;min-height:0;padding:10px 6px 8px}
+  .blk{font-size:12.5px;min-height:32px;padding:4px 8px 4px 6px;gap:3px}
+  .blk.start{min-height:35px}
+  .blk-icon{width:18px;height:18px}
+  .blk-field{padding:1px 6px}
+  .blk-val{padding:1px 7px}
+  .blk-row{grid-template-columns:minmax(0,1fr) 68px;column-gap:7px}
+  .blk-note{font-size:11px}
+  .export-row .btn{flex:1 1 44%;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <a class="brand-mark" href="https://koranitronix.com/" aria-label="Koranitronix"><svg viewBox="200 112 648 800" aria-hidden="true" focusable="false"><defs><mask id="kx-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="white"/><path d="M 578 418 L 742 418 A 94 94 0 0 1 742 606 L 578 606 A 34 34 0 0 1 544 572 L 544 452 A 34 34 0 0 1 578 418 Z" fill="black"/><rect x="340" y="452" width="220" height="36" rx="18" fill="black"/><rect x="430" y="536" width="130" height="36" rx="18" fill="black"/></mask></defs><g mask="url(#kx-mask)" style="stroke:var(--logo-k)" stroke-width="176" stroke-linecap="round" fill="none"><line x1="300" y1="212" x2="300" y2="812"/><line x1="372" y1="512" x2="688" y2="228"/><line x1="372" y1="512" x2="688" y2="796"/></g><path d="M 592 440 L 736 440 A 72 72 0 0 1 736 584 L 592 584 A 20 20 0 0 1 572 564 L 572 460 A 20 20 0 0 1 592 440 Z" fill="#b8943a"/><rect x="572" y="440" width="26" height="144" rx="10" fill="#75570f" opacity=".45"/></svg></a>
+    <div>
+      <h1 id="mainTitle"><span class="en">WRO Mat Planner</span> — مخطّط ملعب <span class="en">WRO</span></h1>
+      <div class="sub" id="subText"><b>Koranitronix</b> · محمود قرني · قياس المسافات وتخطيط حركة الروبوت على مقاس الملعب الحقيقي، وخطواته بلوكات SPIKE جاهزة للتصدير</div>
+    </div>
+    <div class="head-stats">
+      <span class="chip"><span id="chipMatLabel">الملعب</span> <b class="num" id="chipDims">236.2 × 114.3</b> <span class="cm-unit">سم</span></span>
+      <span class="chip"><span id="chipPathLabel">طول المسار</span> <b class="num" id="chipPath">0.0</b> <span class="cm-unit">سم</span></span>
+      <span class="chip"><span id="chipRotLabel">لفات المحرك</span> <b class="num" id="chipRot">0.00</b></span>
+    </div>
+  </header>
+
+  <div class="toolbar" role="toolbar" id="toolbar" aria-label="أدوات الملعب">
+    <div class="seg" role="group" id="modeSeg" aria-label="وضع العمل">
+      <button id="modeMeasure" aria-pressed="true">📏 قياس</button>
+      <button id="modePath" aria-pressed="false">🛣️ مسار الروبوت</button>
+      <button id="modePan" aria-pressed="false">✋ تحريك</button>
+    </div>
+    <label class="btn primary" for="fileInput" id="uploadLabel1" style="cursor:pointer">⬆ رفع بانر (PDF/صورة)</label>
+    <input id="fileInput" type="file" accept="image/*,.pdf,application/pdf" hidden>
+    <button class="btn" id="btnUndo" disabled>↩ تراجع</button>
+    <button class="btn danger" id="btnClear">مسح النقاط</button>
+    <span class="spacer"></span>
+    <label class="toggle"><input type="checkbox" id="chkGrid" checked> <span id="gridLabel">شبكة 10 سم</span></label>
+    <label class="toggle"><input type="checkbox" id="chkSnap"> <span id="snapLabel">تقريب 1 سم</span></label>
+    <button class="btn icon" id="zoomOut" aria-label="تصغير">−</button>
+    <span class="zoom-label num" id="zoomLabel">100%</span>
+    <button class="btn icon" id="zoomIn" aria-label="تكبير">+</button>
+    <button class="btn" id="zoomFit">ملاءمة</button>
+    <div class="seg lang-seg" role="group" aria-label="اللغة / Language">
+      <button id="langAr" aria-pressed="true">العربية</button>
+      <button id="langEn" aria-pressed="false">English</button>
+    </div>
+  </div>
+
+  <div class="main-row">
+  <section class="card steps-card" id="pathCard" aria-label="خطوات البرنامج وجدول الحركات">
+    <div class="steps-head">
+      <h2><span id="stepsTitle">خطوات البرنامج</span> <span class="en">SPIKE Blocks</span></h2>
+      <span class="spacer"></span>
+      <div class="seg" role="group" id="viewSeg" aria-label="طريقة عرض الخطوات">
+        <button id="viewTable" aria-pressed="true">جدول الحركات</button>
+        <button id="viewBlocks" aria-pressed="false">بلوكات SPIKE</button>
+      </div>
+      <span class="export-label" id="unitLabel">وحدة الحركة:</span>
+      <div class="seg" role="group" id="unitSeg" aria-label="وحدة الحركة">
+        <button id="unitCm" aria-pressed="true">cm</button>
+        <button id="unitRot" aria-pressed="false">rotations</button>
+      </div>
+      <button class="btn" id="btnDemoSteps">مسار تجريبي</button>
+    </div>
+    <div id="pathResult" class="blocks-scroll"></div>
+  </section>
+
+    <div class="stage-col">
+      <div class="hint"><span class="dot"></span><span id="hintText"></span></div>
+
+      <div class="stage" id="stage">
+        <div class="world" id="world">
+          <img id="matImg" src="/wro-planner/mat-elementary-2026.jpg" alt="بانر ملعب WRO RoboMission Elementary 2026">
+          <svg id="overlay" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="robot" id="robot" tabindex="0" role="button" aria-label="الروبوت — اسحبه لوضعه في أي مكان على الملعب، أو حرّكه بالأسهم بعد التركيز عليه">
+            <svg viewBox="0 0 120 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="legoStuds" width="11" height="11" patternUnits="userSpaceOnUse">
+                  <circle cx="5.5" cy="5.5" r="3.5" fill="#ddd7c8" stroke="#b3ab97" stroke-width="0.8"/>
+                  <circle cx="4.3" cy="4.3" r="1.15" fill="#ffffff" opacity="0.85"/>
+                </pattern>
+              </defs>
+              <!-- lift arm: two Technic beams reaching forward, gold claw tips -->
+              <rect x="76" y="18" width="40" height="9" rx="3.5" fill="#3B2478" stroke="#1B1628" stroke-width="1.6"/>
+              <rect x="76" y="73" width="40" height="9" rx="3.5" fill="#3B2478" stroke="#1B1628" stroke-width="1.6"/>
+              <circle cx="92" cy="22.5" r="2.2" fill="#1B1628"/><circle cx="101" cy="22.5" r="2.2" fill="#1B1628"/><circle cx="110" cy="22.5" r="2.2" fill="#1B1628"/><circle cx="92" cy="77.5" r="2.2" fill="#1B1628"/><circle cx="101" cy="77.5" r="2.2" fill="#1B1628"/><circle cx="110" cy="77.5" r="2.2" fill="#1B1628"/>
+              <rect x="112" y="15.5" width="7" height="14" rx="2.5" fill="#B8943A" stroke="#6d5518" stroke-width="1.4"/>
+              <rect x="112" y="70.5" width="7" height="14" rx="2.5" fill="#B8943A" stroke="#6d5518" stroke-width="1.4"/>
+              <!-- drive wheels with treads and light rims -->
+              <rect x="40" y="1" width="36" height="16" rx="7" fill="#17171d" stroke="#000" stroke-width="1.4"/>
+              <line x1="46" y1="3" x2="46" y2="15" stroke="#3d3d49" stroke-width="2.6"/><line x1="53" y1="3" x2="53" y2="15" stroke="#3d3d49" stroke-width="2.6"/><line x1="60" y1="3" x2="60" y2="15" stroke="#3d3d49" stroke-width="2.6"/><line x1="67" y1="3" x2="67" y2="15" stroke="#3d3d49" stroke-width="2.6"/>
+              <rect x="49" y="5" width="18" height="8" rx="4" fill="#e8e6df"/>
+              <circle cx="58" cy="9" r="3" fill="#B8943A" stroke="#6d5518" stroke-width="1.2"/>
+              <rect x="40" y="83" width="36" height="16" rx="7" fill="#17171d" stroke="#000" stroke-width="1.4"/>
+              <line x1="46" y1="85" x2="46" y2="97" stroke="#3d3d49" stroke-width="2.6"/><line x1="53" y1="85" x2="53" y2="97" stroke="#3d3d49" stroke-width="2.6"/><line x1="60" y1="85" x2="60" y2="97" stroke="#3d3d49" stroke-width="2.6"/><line x1="67" y1="85" x2="67" y2="97" stroke="#3d3d49" stroke-width="2.6"/>
+              <rect x="49" y="87" width="18" height="8" rx="4" fill="#e8e6df"/>
+              <circle cx="58" cy="91" r="3" fill="#B8943A" stroke="#6d5518" stroke-width="1.2"/>
+              <!-- chassis plate with exposed studs -->
+              <rect x="14" y="13" width="78" height="74" rx="8" fill="#f4f1e9" stroke="#8f8878" stroke-width="2"/>
+              <rect x="18" y="17" width="70" height="66" fill="url(#legoStuds)"/>
+              <!-- Technic beams around the chassis -->
+              <rect x="14" y="13" width="78" height="11" rx="4" fill="#3B2478"/>
+              <rect x="14" y="76" width="78" height="11" rx="4" fill="#3B2478"/>
+              <rect x="14" y="13" width="11" height="74" rx="4" fill="#B8943A"/>
+              <rect x="81" y="13" width="11" height="74" rx="4" fill="#3B2478"/>
+              <circle cx="26" cy="18.5" r="2.7" fill="#1B1628"/><circle cx="26" cy="18.5" r="1.2" fill="#F8F5EE"/><circle cx="38" cy="18.5" r="2.7" fill="#1B1628"/><circle cx="38" cy="18.5" r="1.2" fill="#F8F5EE"/><circle cx="50" cy="18.5" r="2.7" fill="#1B1628"/><circle cx="50" cy="18.5" r="1.2" fill="#F8F5EE"/><circle cx="62" cy="18.5" r="2.7" fill="#1B1628"/><circle cx="62" cy="18.5" r="1.2" fill="#F8F5EE"/><circle cx="74" cy="18.5" r="2.7" fill="#1B1628"/><circle cx="74" cy="18.5" r="1.2" fill="#F8F5EE"/><circle cx="85" cy="18.5" r="2.7" fill="#1B1628"/><circle cx="85" cy="18.5" r="1.2" fill="#F8F5EE"/><circle cx="26" cy="81.5" r="2.7" fill="#1B1628"/><circle cx="26" cy="81.5" r="1.2" fill="#F8F5EE"/><circle cx="38" cy="81.5" r="2.7" fill="#1B1628"/><circle cx="38" cy="81.5" r="1.2" fill="#F8F5EE"/><circle cx="50" cy="81.5" r="2.7" fill="#1B1628"/><circle cx="50" cy="81.5" r="1.2" fill="#F8F5EE"/><circle cx="62" cy="81.5" r="2.7" fill="#1B1628"/><circle cx="62" cy="81.5" r="1.2" fill="#F8F5EE"/><circle cx="74" cy="81.5" r="2.7" fill="#1B1628"/><circle cx="74" cy="81.5" r="1.2" fill="#F8F5EE"/><circle cx="85" cy="81.5" r="2.7" fill="#1B1628"/><circle cx="85" cy="81.5" r="1.2" fill="#F8F5EE"/><circle cx="19.5" cy="32" r="2.7" fill="#6d5518"/><circle cx="19.5" cy="32" r="1.2" fill="#e9d9ae"/><circle cx="19.5" cy="44" r="2.7" fill="#6d5518"/><circle cx="19.5" cy="44" r="1.2" fill="#e9d9ae"/><circle cx="19.5" cy="56" r="2.7" fill="#6d5518"/><circle cx="19.5" cy="56" r="1.2" fill="#e9d9ae"/><circle cx="19.5" cy="68" r="2.7" fill="#6d5518"/><circle cx="19.5" cy="68" r="1.2" fill="#e9d9ae"/>
+              <!-- drive motors beside the wheels -->
+              <rect x="41" y="25" width="34" height="11" rx="4" fill="#ffffff" stroke="#9a958a" stroke-width="1.6"/>
+              <rect x="41" y="64" width="34" height="11" rx="4" fill="#ffffff" stroke="#9a958a" stroke-width="1.6"/>
+              <circle cx="69" cy="30.5" r="3.2" fill="#e8e6df" stroke="#9a958a" stroke-width="1.2"/>
+              <circle cx="69" cy="69.5" r="3.2" fill="#e8e6df" stroke="#9a958a" stroke-width="1.2"/>
+              <rect x="45" y="28.5" width="12" height="4" rx="2" fill="#ffc500"/>
+              <rect x="45" y="67.5" width="12" height="4" rx="2" fill="#ffc500"/>
+              <!-- cables to the front sensor -->
+              <path d="M78 42 C 88 40, 90 44, 94 46" fill="none" stroke="#0b8bf0" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M78 58 C 88 60, 90 56, 94 54" fill="none" stroke="#e91e9c" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- SPIKE hub in the middle: white body, yellow top, button, light matrix -->
+              <rect x="37" y="34" width="44" height="32" rx="7" fill="#ffffff" stroke="#8f8878" stroke-width="2"/>
+              <rect x="41" y="37" width="36" height="11" rx="4" fill="#ffc500"/>
+              <circle cx="59" cy="42.5" r="4" fill="#ffffff" stroke="#8a6d24" stroke-width="1.6"/>
+              <circle cx="46" cy="54" r="1.7" fill="#3B2478"/><circle cx="52.5" cy="54" r="1.7" fill="#3B2478"/><circle cx="59" cy="54" r="1.7" fill="#3B2478"/><circle cx="65.5" cy="54" r="1.7" fill="#3B2478"/><circle cx="72" cy="54" r="1.7" fill="#B8943A"/><circle cx="46" cy="59.5" r="1.7" fill="#3B2478"/><circle cx="52.5" cy="59.5" r="1.7" fill="#3B2478"/><circle cx="59" cy="59.5" r="1.7" fill="#3B2478"/><circle cx="65.5" cy="59.5" r="1.7" fill="#3B2478"/><circle cx="72" cy="59.5" r="1.7" fill="#3B2478"/><circle cx="46" cy="65" r="1.7" fill="#B8943A"/><circle cx="52.5" cy="65" r="1.7" fill="#3B2478"/><circle cx="59" cy="65" r="1.7" fill="#3B2478"/><circle cx="65.5" cy="65" r="1.7" fill="#3B2478"/><circle cx="72" cy="65" r="1.7" fill="#3B2478"/>
+              <rect x="33.5" y="39" width="4.5" height="8" rx="1.5" fill="#24242c"/>
+              <rect x="33.5" y="53" width="4.5" height="8" rx="1.5" fill="#24242c"/>
+              <rect x="80" y="39" width="4.5" height="8" rx="1.5" fill="#24242c"/>
+              <rect x="80" y="53" width="4.5" height="8" rx="1.5" fill="#24242c"/>
+              <!-- front sensor: ultrasonic eyes + colour lens, facing forward -->
+              <rect x="90" y="33" width="20" height="34" rx="6" fill="#24242c" stroke="#000" stroke-width="1.6"/>
+              <circle cx="101" cy="42" r="5.2" fill="#e8e6df"/><circle cx="101" cy="42" r="2.7" fill="#17171d"/><circle cx="99.6" cy="40.6" r="1" fill="#fff"/>
+              <circle cx="101" cy="54" r="5.2" fill="#e8e6df"/><circle cx="101" cy="54" r="2.7" fill="#17171d"/><circle cx="99.6" cy="52.6" r="1" fill="#fff"/>
+              <circle cx="94.5" cy="62.5" r="2.8" fill="#d92b2b" stroke="#fff" stroke-width="1.2"/>
+              <!-- arm pivots + Technic pins -->
+              <circle cx="84" cy="22.5" r="4" fill="#B8943A" stroke="#6d5518" stroke-width="1.4"/>
+              <circle cx="84" cy="77.5" r="4" fill="#B8943A" stroke="#6d5518" stroke-width="1.4"/>
+              <circle cx="19.5" cy="18.5" r="3" fill="#0b8bf0" stroke="#075a99" stroke-width="1.2"/>
+              <circle cx="19.5" cy="81.5" r="3" fill="#d92b2b" stroke="#8f1717" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <svg id="pointsOverlay" class="points-overlay" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <div class="mat-label" id="matLabel">Elementary 2026 <span class="gold num">236.2 × 114.3 cm</span></div>
+        <div class="coord-chip" id="coordChip">حرّك المؤشر فوق الملعب لعرض الإحداثيات</div>
+      </div>
+
+      <div class="simbar">
+        <div class="sim-row">
+          <button class="play-btn" id="btnPlay" disabled aria-label="تشغيل المحاكاة">▶</button>
+          <button class="btn icon" id="btnRestart" disabled aria-label="إعادة من البداية">⏮</button>
+          <div class="sim-progress">
+            <input type="range" id="simSlider" min="0" max="0" step="0.01" value="0" disabled aria-label="تقدّم المحاكاة">
+          </div>
+          <div class="speed-box">
+            <label for="speedRange" id="speedLabelText">السرعة</label>
+            <input type="range" id="speedRange" min="5" max="80" step="1" value="30">
+            <span class="num" id="speedLabel">30</span> <span id="cmPerSec">سم/ث</span>
+          </div>
+        </div>
+        <div class="sim-read" style="margin-top:6px">
+          <span><span id="simDistLabel">المسافة المقطوعة:</span> <b class="num" id="simDist">0.0</b> <span class="cm-unit">سم</span></span>
+          <span><span id="simSegLabel">القطعة الحالية:</span> <b class="num" id="simSeg">—</b></span>
+          <span><span id="simHeadingLabel">اتجاه الروبوت:</span> <b class="num" id="simHeading">0°</b></span>
+          <span><span id="simTimeLabel">الزمن:</span> <b class="num" id="simTime">0.0</b> <span id="secUnit">ث</span></span>
+        </div>
+      </div>
+
+      <div class="coord-entry">
+        <span id="addPointTitle">إضافة نقطة بإحداثيات دقيقة:</span>
+        <label><span id="coordXLabel">س</span> <input type="number" id="ptX" value="62" min="0" step="0.5" inputmode="decimal" aria-label="إحداثي س بالسنتيمتر"></label>
+        <label><span id="coordYLabel">ص</span> <input type="number" id="ptY" value="57" min="0" step="0.5" inputmode="decimal" aria-label="إحداثي ص بالسنتيمتر"></label>
+        <button class="btn primary" id="btnAddPoint">+ إضافة للوضع الحالي</button>
+        <span class="desc" id="addPointDesc">بالسنتيمتر من أعلى يسار الملعب — مفيدة لنقاط معلومة من كتيّب القواعد.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="below-grid">
+      <section class="card">
+        <h2><span class="n">1</span> <span id="card1Title">الملعب والمعايرة</span></h2>
+        <p class="desc" id="card1Desc">كل الحسابات بالسنتيمتر على أبعاد الملعب الحقيقية. ارفع بانر أي فئة صورةً أو ملف PDF الرسمي للطباعة، وستُمدّ على أبعاد الملعب — وعند رفع PDF تُقرأ أبعاد الصفحة الفعلية وتُقترح أبعاد الملعب بالسنتيمتر تلقائياً.</p>
+        <div class="field">
+          <label for="category" id="categoryLabel">الفئة العمرية</label>
+          <select id="category">
+            <option value="Elementary" selected id="catElem">Elementary — ابتدائي</option>
+            <option value="Junior" id="catJunior">Junior — متوسط</option>
+            <option value="Senior" id="catSenior">Senior — ثانوي</option>
+            <option value="Custom" id="catCustom">مخصص</option>
+          </select>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="matW" id="matWLabel">عرض الملعب (سم)</label>
+            <input type="number" id="matW" value="236.2" min="10" max="1000" step="0.1" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="matH" id="matHLabel">عمق الملعب (سم)</label>
+            <input type="number" id="matH" value="114.3" min="10" max="1000" step="0.1" inputmode="decimal">
+          </div>
+        </div>
+        <div class="btn-row">
+          <label class="btn" for="fileInput" id="uploadLabel2" style="cursor:pointer">⬆ رفع بانر (PDF/صورة)</label>
+          <button class="btn" id="btnDefaultMat">بانر Elementary 2026</button>
+        </div>
+        <p class="note" id="card1Note">طاولة RoboMission القياسية واحدة لكل الفئات: <span class="num">236.2 × 114.3</span> سم، والذي يتغير هو البانر. نقطة الأصل أعلى يسار الملعب، س يزيد لليمين وص يزيد لأسفل. الاتجاه 0° لليمين (شرق) و90° لأعلى (شمال).</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">2</span> <span id="card2Title">الروبوت والعجلة</span></h2>
+        <p class="desc" id="card2Desc">قطر العجلة يحوّل كل مسافة إلى لفات ودرجات محرك: اللفات = المسافة ÷ (π × القطر).</p>
+        <div class="grid2">
+          <div class="field">
+            <label for="wheelD" id="wheelDLabel">قطر العجلة (سم)</label>
+            <input type="number" id="wheelD" value="5.6" min="0.5" max="30" step="0.1" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="robotL" id="robotLLabel">طول الروبوت (سم)</label>
+            <input type="number" id="robotL" value="25" min="3" max="60" step="0.5" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="robotW" id="robotWLabel">عرض الروبوت (سم)</label>
+            <input type="number" id="robotW" value="25" min="3" max="60" step="0.5" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label id="wheelCircLabel">محيط العجلة</label>
+            <input type="text" id="wheelCirc" readonly value="17.6 سم / لفة">
+          </div>
+          <div class="field">
+            <label for="axleTrack" id="axleTrackLabel">المسافة بين العجلتين (سم)</label>
+            <input type="number" id="axleTrack" value="11.2" min="4" max="40" step="0.1" inputmode="decimal">
+          </div>
+        </div>
+        <p class="note" id="card2Note">القيمة الافتراضية 5.6 سم هي عجلة SPIKE Prime الشائعة — عدّلها حسب عجلة روبوتك الفعلية، وستتحدث كل اللفات فوراً. المسافة بين العجلتين تُقاس من مركز عجلة لمركز الأخرى وتُستخدم في كود Pybricks لدقة اللفات.</p>
+      </section>
+
+      <section class="card" id="measureCard">
+        <h2><span class="n">3</span> <span id="card3Title">نتيجة القياس</span></h2>
+        <div id="measureResult"></div>
+      </section>
+
+      <section class="card export-card" id="exportCard">
+        <h2><span class="n">4</span> <span id="exportTitle">تصدير البرنامج</span></h2>
+        <p class="desc" id="exportDesc">صدّر خطوات المسار كود Pybricks جاهزاً للهب، أو قائمة بلوكات SPIKE مرتبة يبنيها الطالب في التطبيق، أو جدول الحركات CSV.</p>
+    <div class="export-row">
+      <span class="export-label" id="exportLabel">تصدير البرنامج:</span>
+      <button class="btn gold" id="btnPyCopy" disabled>نسخ كود Pybricks</button>
+      <button class="btn primary" id="btnPyDownload" disabled>تنزيل كود Pybricks ‏(.py)</button>
+      <button class="btn" id="btnBlocksDownload" disabled>تنزيل قائمة بلوكات SPIKE ‏(.txt)</button>
+      <button class="btn" id="btnCsv" disabled>⬇ جدول CSV</button>
+      <button class="btn" id="btnCopy" disabled>نسخ الخطوات كنص</button>
+    </div>
+    <div class="export-row" id="exportSettings" aria-label="إعدادات التصدير">
+      <label class="mini-field"><span id="portLLabel">المحرك الأيسر</span>
+        <select id="portL" aria-label="منفذ المحرك الأيسر">
+          <option selected>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option>
+        </select>
+      </label>
+      <label class="mini-field"><span id="portRLabel">المحرك الأيمن</span>
+        <select id="portR" aria-label="منفذ المحرك الأيمن">
+          <option>A</option><option selected>B</option><option>C</option><option>D</option><option>E</option><option>F</option>
+        </select>
+      </label>
+      <label class="mini-field"><span id="speedPctLabel">سرعة الحركة</span>
+        <input type="number" id="speedPct" value="50" min="5" max="100" step="5" inputmode="numeric"> %
+      </label>
+      <span class="note" id="turnNote" style="margin:0">اللفة موجبة = يسار، سالبة = يمين، وتُنفَّذ عند بداية القطعة قبل المشي فيها.</span>
+    </div>
+    <details class="spike-how">
+      <summary id="spikeHowSummary">هل تتصل الأداة بـ SPIKE وتصدّر البرنامج مباشرة؟</summary>
+      <span id="spikeHowBody">لا يوجد اتصال مباشر بالهب ولا تصدير ملف <span class="num">.llsp</span> من هذه الصفحة، فصيغة ملفات تطبيق SPIKE غير متاحة للتصدير الموثوق من المتصفح. الطريقتان العمليتان: <b>١)</b> كود <span class="num">Pybricks</span> الجاهز في قسم التصدير أسفل الصف الرئيسي — الصقه في <span class="num">Pybricks Code</span> وارفعه للهب بـ <span class="num">USB</span> أو <span class="num">Bluetooth</span>، وسيتحرك الروبوت بنفس المسافات واللفات. <b>٢)</b> قائمة بلوكات SPIKE المرتبة — يبنيها الطالب بنفس الترتيب والقيم في تطبيق <span class="num">LEGO Education SPIKE</span>، وكل بلوك هنا مكتوب بنفس اسمه ولونه في التطبيق. قبل التشغيل تأكد من منفذي المحركين في قسم التصدير، ومن قطر العجلة والمسافة بين العجلتين في قسم «الروبوت والعجلة» أسفل الصف الرئيسي.</span>
+    </details>
+      </section>
+  </div>
+
+  <footer id="footerText">
+    <b>Koranitronix</b> — أداة تخطيط ميدانية لـ WRO RoboMission · الأرقام تقديرية للتخطيط قبل التنفيذ على الملعب الحقيقي، وتتأثر بانزلاق العجلات ودقة المعايرة.
+  </footer>
+  <nav class="kx-follow" aria-label="Koranitronix">
+    <a class="ic" data-social="youtube" href="https://www.youtube.com/@koranitronix" target="_blank" rel="noopener" aria-label="YouTube"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.200v5.600l5-2.800z"/></svg></a>
+    <a class="ic" data-social="instagram" href="https://www.instagram.com/koranitronix/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7v.1"/></svg></a>
+    <a class="ic" data-social="tiktok" href="https://www.tiktok.com/@koranitronix" target="_blank" rel="noopener" aria-label="TikTok"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.500a3.500 3.500 0 1 1-3.500-3.500M14 4c.3 2.400 1.900 4 4.500 4.300"/></svg></a>
+    <a class="ic" data-social="facebook" href="https://www.facebook.com/koranitronix" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M15 8h-1.8a2.2 2.2 0 0 0-2.2 2.2V20.5M9.5 13.5H15"/></svg></a>
+    <a class="kx-site" href="https://koranitronix.com/">koranitronix.com</a>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= i18n ================= */
+var LANG_KEY="wro-mat-planner-lang";
+var savedLang="ar";
+try{ var _sl=localStorage.getItem(LANG_KEY); if(_sl==="en"||_sl==="ar")savedLang=_sl; }catch(e){}
+var T={
+ar:{
+  title:"WRO Mat Planner — مخطّط ملعب WRO",
+  mainTitle:'<span class="en">WRO Mat Planner</span> — مخطّط ملعب <span class="en">WRO</span>',
+  sub:"<b>Koranitronix</b> · محمود قرني · قياس المسافات وتخطيط حركة الروبوت على مقاس الملعب الحقيقي، وخطواته بلوكات SPIKE جاهزة للتصدير",
+  chipMat:"الملعب",chipPath:"طول المسار",chipRot:"لفات المحرك",cm:"سم",sec:"ث",cmPerSec:"سم/ث",
+  toolbarAria:"أدوات الملعب",modeAria:"وضع العمل",
+  modeMeasure:"📏 قياس",modePath:"🛣️ مسار الروبوت",modePan:"✋ تحريك",
+  uploadBanner:"⬆ رفع بانر (PDF/صورة)",demo:"مسار تجريبي",undo:"↩ تراجع",clear:"مسح النقاط",
+  grid:"شبكة 10 سم",snap:"تقريب 1 سم",zoomOut:"تصغير",zoomIn:"تكبير",fit:"ملاءمة",
+  stepsAria:"خطوات البرنامج وجدول الحركات",stepsTitle:"خطوات البرنامج",viewAria:"طريقة عرض الخطوات",
+  viewTable:"جدول الحركات",viewBlocks:"بلوكات SPIKE",
+  unitLabel:"وحدة الحركة:",unitAria:"وحدة الحركة (الافتراضي سنتيمتر)",
+  exportTitle:"تصدير البرنامج",
+  exportDesc:"صدّر خطوات المسار كود Pybricks جاهزاً للهب، أو قائمة بلوكات SPIKE مرتبة يبنيها الطالب في التطبيق، أو جدول الحركات CSV.",
+  exportLabel:"تصدير البرنامج:",pyCopy:"نسخ كود Pybricks",pyDownload:"تنزيل كود Pybricks ‏(.py)",
+  blocksDownload:"تنزيل قائمة بلوكات SPIKE ‏(.txt)",csvBtn:"⬇ جدول CSV",copySteps:"نسخ الخطوات كنص",
+  exportSettingsAria:"إعدادات التصدير",portL:"المحرك الأيسر",portR:"المحرك الأيمن",
+  portLAria:"منفذ المحرك الأيسر",portRAria:"منفذ المحرك الأيمن",moveSpeed:"سرعة الحركة",
+  turnNote:"اللفة موجبة = يسار، سالبة = يمين، وتُنفَّذ عند بداية القطعة قبل المشي فيها.",
+  spikeHowSummary:"هل تتصل الأداة بـ SPIKE وتصدّر البرنامج مباشرة؟",
+  spikeHowBody:'لا يوجد اتصال مباشر بالهب ولا تصدير ملف <span class="num">.llsp</span> من هذه الصفحة، فصيغة ملفات تطبيق SPIKE غير متاحة للتصدير الموثوق من المتصفح. الطريقتان العمليتان: <b>١)</b> كود <span class="num">Pybricks</span> الجاهز في قسم التصدير أسفل الصف الرئيسي — الصقه في <span class="num">Pybricks Code</span> وارفعه للهب بـ <span class="num">USB</span> أو <span class="num">Bluetooth</span>، وسيتحرك الروبوت بنفس المسافات واللفات. <b>٢)</b> قائمة بلوكات SPIKE المرتبة — يبنيها الطالب بنفس الترتيب والقيم في تطبيق <span class="num">LEGO Education SPIKE</span>، وكل بلوك هنا مكتوب بنفس اسمه ولونه في التطبيق. قبل التشغيل تأكد من منفذي المحركين في قسم التصدير، ومن قطر العجلة والمسافة بين العجلتين في قسم «الروبوت والعجلة» أسفل الصف الرئيسي.',
+  coordDefault:"حرّك المؤشر فوق الملعب لعرض الإحداثيات",
+  play:"تشغيل المحاكاة",pause:"إيقاف مؤقت",restart:"إعادة من البداية",simProgressAria:"تقدّم المحاكاة",
+  speed:"السرعة",simDist:"المسافة المقطوعة:",simSeg:"القطعة الحالية:",simHeading:"اتجاه الروبوت:",simTime:"الزمن:",
+  addPointTitle:"إضافة نقطة بإحداثيات دقيقة:",coordX:"س",coordY:"ص",
+  coordXAria:"إحداثي س بالسنتيمتر",coordYAria:"إحداثي ص بالسنتيمتر",
+  addPointBtn:"+ إضافة للوضع الحالي",
+  addPointDesc:"بالسنتيمتر من أعلى يسار الملعب — مفيدة لنقاط معلومة من كتيّب القواعد.",
+  card1Title:"الملعب والمعايرة",
+  card1Desc:"كل الحسابات بالسنتيمتر على أبعاد الملعب الحقيقية. ارفع بانر أي فئة صورةً أو ملف PDF الرسمي للطباعة، وستُمدّ على أبعاد الملعب — وعند رفع PDF تُقرأ أبعاد الصفحة الفعلية وتُقترح أبعاد الملعب بالسنتيمتر تلقائياً.",
+  category:"الفئة العمرية",catElem:"Elementary — ابتدائي",catJunior:"Junior — متوسط",catSenior:"Senior — ثانوي",catCustom:"مخصص",
+  matW:"عرض الملعب (سم)",matH:"عمق الملعب (سم)",defaultMat:"بانر Elementary 2026",
+  card1Note:'طاولة RoboMission القياسية واحدة لكل الفئات: <span class="num">236.2 × 114.3</span> سم، والذي يتغير هو البانر. نقطة الأصل أعلى يسار الملعب، س يزيد لليمين وص يزيد لأسفل. الاتجاه 0° لليمين (شرق) و90° لأعلى (شمال).',
+  card2Title:"الروبوت والعجلة",
+  card2Desc:"قطر العجلة يحوّل كل مسافة إلى لفات ودرجات محرك: اللفات = المسافة ÷ (π × القطر).",
+  wheelD:"قطر العجلة (سم)",robotL:"طول الروبوت (سم)",robotW:"عرض الروبوت (سم)",
+  wheelCirc:"محيط العجلة",axleTrack:"المسافة بين العجلتين (سم)",
+  card2Note:"القيمة الافتراضية 5.6 سم هي عجلة SPIKE Prime الشائعة — عدّلها حسب عجلة روبوتك الفعلية، وستتحدث كل اللفات فوراً. المسافة بين العجلتين تُقاس من مركز عجلة لمركز الأخرى وتُستخدم في كود Pybricks لدقة اللفات.",
+  card3Title:"نتيجة القياس",
+  footer:"<b>Koranitronix</b> — أداة تخطيط ميدانية لـ WRO RoboMission · الأرقام تقديرية للتخطيط قبل التنفيذ على الملعب الحقيقي، وتتأثر بانزلاق العجلات ودقة المعايرة.",
+  hintMeasure:"وضع القياس: انقر أي نقطتين على الملعب لمعرفة المسافة بينهما بالسنتيمتر والزاوية. نقرة ثالثة تبدأ قياساً جديداً، ويمكنك سحب النقاط أو السحب على الملعب للتحريك، وعجلة الفأرة أو القرص للتكبير. والروبوت نفسه قابل للسحب: امسكه وحطّه في أي مكان عشان تحدّد نقطة بدايته.",
+  hintPath:"وضع المسار: اسحب الروبوت نفسه وحطّه في مكان البداية، بعدين انقر نقاطاً متتالية لرسم مساره، واسحب أي نقطة — أو الروبوت نفسه — لتعديلها في أي وقت. جدول الحركات بجانب الملعب يتحدث فوراً أثناء التحريك، ومنه تبدّل لبلوكات SPIKE، وزر التشغيل أسفل الملعب يحاكي الحركة ويضيء الخطوة الحالية.",
+  hintPan:"وضع التحريك: اسحب الملعب للتنقل، وكبّر بعجلة الفأرة أو بالقرص بإصبعين أو بأزرار التكبير، ثم ارجع لوضع القياس أو المسار للنقر الدقيق. واسحب الروبوت نفسه لو عايز تغيّر مكانه ونقطة بدايته.",
+  robotAria:"الروبوت — اسحبه لوضعه في أي مكان على الملعب، أو حرّكه بالأسهم بعد التركيز عليه",
+  toastRobotPlaced:"الروبوت بقى عند ({x} ، {y}) سم — دي نقطة بداية المسار",
+  toastPointAdded:"اتضافت نقطة {n} عند ({x} ، {y}) سم — كمّل النقر على الملعب لإضافة باقي نقاط المسار",
+  measureEmpty:"وضع القياس: انقر نقطتين على الملعب وستظهر المسافة بينهما بالسنتيمتر مع الزاوية والإحداثيات.",
+  measureOne:"النقطة A عند ({x} ، {y}) سم — انقر النقطة الثانية لإكمال القياس.",
+  pointA:"النقطة A (س ، ص)",pointB:"النقطة B (س ، ص)",deltaX:"الفرق الأفقي Δس",deltaY:"الفرق الرأسي Δص",
+  directionAB:"الاتجاه من A إلى B",motorRot:"لفات المحرك لقطعها",motorDeg:"درجات المحرك",rotUnit:"rot",
+  noteStart:"بداية البرنامج",
+  noteMotors:"محركا الحركة",
+  noteSpeed:"سرعة الحركة",
+  noteRotationCm:"معايرة العجلة لـ <b>cm</b>",
+  noteTurn:"لف <b>{dir} {deg}°</b> عند <span class=\"num\">{pt}</span>",
+  leftAdv:"يساراً",rightAdv:"يميناً",left:"يسار",right:"يمين",
+  noteMove:"<b><span class=\"num\">{len}</span> سم</b> · من <span class=\"num\">{from}</span> إلى <span class=\"num\">{to}</span>",
+  blocksSummary:"إجمالي المسار <b class=\"num\">{tot}</b> سم في <b class=\"num\">{n}</b> قطعة · <b class=\"num\">{rot}</b> لفة محرك. البلوكات مرسومة كما في تطبيق SPIKE Prime: الأصفر بلوك البداية Events، والوردي بلوكات Movement بأيقونة العجلة وحقول القيم البيضاء — ابنِها بنفس الترتيب والقيم، أو صدّر كود Pybricks الجاهز من قسم التصدير أسفل الصف الرئيسي. وحدة الحركة الافتراضية <b>cm</b> وتقدر تبدّلها لـ rotations من أعلى القسم؛ قيم cm للقطع المستقيمة هي طول القطعة نفسه، وقيم منعطفات cm محسوبة من المسافة بين العجلتين، وبلوك المعايرة محسوب من قطر العجلة — عدّلهما في إعدادات الروبوت لو اختلف روبوتك.",
+  blocksEmpty:"بعد بلوكات البداية ستظهر هنا خطوات الحركة مرصوصة كما في التطبيق. اختر وضع «مسار الروبوت» وانقر نقاطاً متتالية على الملعب بجانبها، أو اضغط «مسار تجريبي».",
+  tableEmpty:"وضع مسار الروبوت: انقر نقاطاً متتالية على الملعب لرسم المسار، وسيُحسب طول كل قطعة ولفة كل منعطف ولفات المحرك. أو جرّب زر «مسار تجريبي».",
+  totalPathUnit:"سم إجمالي المسار · {n} قطعة",
+  thSeg:"القطعة",thTurn:"اللفة عند البداية",thDist:"المسافة سم",thDir:"الاتجاه",thRot:"لفات",thDeg:"درجات",total:"المجموع",
+  wheelCircVal:"{v} سم / لفة",
+  toastClearMeasure:"اتمسح القياس",toastClearPath:"اتمسح المسار — نقطة البداية عند الروبوت، انقر على الملعب لإضافة نقاط جديدة",toastChooseModeClear:"اختر وضع القياس أو المسار أولاً لمسح نقاطه",
+  toastDemo:"اتحمّل مسار تجريبي — عدّل نقاطه أو امسحه وارسم مسارك",
+  toastChooseMode:"اختر وضع القياس أو المسار أولاً",
+  toastCategory:"أبعاد طاولة {cat} القياسية: 236.2 × 114.3 سم — ارفع بانر الفئة",
+  toastPorts:"اختر منفذين مختلفين للمحركين",
+  toastBannerLoaded:"اتحمّل البانر — تأكد أن أبعاد الملعب في المعايرة صحيحة",
+  toastDefaultMat:"رجع بانر Elementary 2026 الافتراضي",
+  toastCsv:"اتصدّر جدول الحركات CSV",toastCopySteps:"اتنسخ جدول الحركات — الصقه في الكود أو الملاحظات",
+  toastPyCopy:"اتنسخ كود Pybricks — الصقه في Pybricks Code وارفعه للهب",
+  toastPyDownload:"اتنزّل كود Pybricks — افتحه في Pybricks Code",
+  toastBlocksDownload:"اتنزّلت قائمة بلوكات SPIKE مرتبة للطالب",
+  customBanner:"بانر مخصص",
+  pdfLoading:"جاري قراءة ملف PDF ورسم صفحته الأولى…",
+  pdfLoaded:"اتحمّل بانر PDF — أبعاد الصفحة {pw} × {ph} نقطة، فاقتُرحت أبعاد ملعب {w} × {h} سم (قابلة للتعديل في المعايرة)",
+  pdfNoLib:"تعذّر تحميل مكتبة قراءة PDF (pdf.js) — تأكد من الاتصال بالإنترنت وحاول مجدداً، أو ارفع البانر كصورة.",
+  pdfError:"تعذّرت قراءة ملف PDF ده — تأكد إنه ملف PDF سليم غير محمي بكلمة سر، أو ارفع البانر كصورة. البانر الحالي لم يتغير.",
+  csvHead:["القطعة","اللفة (درجة)","اتجاه اللفة","المسافة (سم)","الاتجاه (درجة)","لفات المحرك","درجات المحرك","من س","من ص","إلى س","إلى ص"],
+  csvMat:"الملعب",csvWheel:"قطر العجلة",
+  copyTitle:"مسار WRO — {name} (الملعب {w}×{h} سم، قطر العجلة {d} سم)",
+  copyTurn:"لف {deg}° {dir}، ثم ",copyMove:"امشِ {len} سم ({rot} لفة / {deg}°) باتجاه {head}°",
+  copyTotal:"المجموع: {tot} سم · {rot} لفة محرك"
+},
+en:{
+  title:"WRO Mat Planner",
+  mainTitle:'<span class="en">WRO Mat Planner</span>',
+  sub:"<b>Koranitronix</b> · Mahmoud Korany · Measure distances and plan the robot's movement at true mat scale, with exportable SPIKE block steps",
+  chipMat:"Mat",chipPath:"Path length",chipRot:"Motor rotations",cm:"cm",sec:"s",cmPerSec:"cm/s",
+  toolbarAria:"Mat tools",modeAria:"Work mode",
+  modeMeasure:"📏 Measure",modePath:"🛣️ Robot path",modePan:"✋ Pan",
+  uploadBanner:"⬆ Upload banner (PDF/image)",demo:"Demo path",undo:"↩ Undo",clear:"Clear points",
+  grid:"10 cm grid",snap:"Snap 1 cm",zoomOut:"Zoom out",zoomIn:"Zoom in",fit:"Fit",
+  stepsAria:"Program steps and movement table",stepsTitle:"Program steps",viewAria:"Steps view",
+  viewTable:"Movement table",viewBlocks:"SPIKE blocks",
+  unitLabel:"Movement unit:",unitAria:"Movement unit (centimetres by default)",
+  exportTitle:"Export program",
+  exportDesc:"Export the path steps as ready Pybricks code for the hub, an ordered SPIKE block list for the student to build in the app, or the movement table as CSV.",
+  exportLabel:"Export program:",pyCopy:"Copy Pybricks code",pyDownload:"Download Pybricks code (.py)",
+  blocksDownload:"Download SPIKE block list (.txt)",csvBtn:"⬇ CSV table",copySteps:"Copy steps as text",
+  exportSettingsAria:"Export settings",portL:"Left motor",portR:"Right motor",
+  portLAria:"Left motor port",portRAria:"Right motor port",moveSpeed:"Movement speed",
+  turnNote:"Positive turn = left, negative = right; the turn happens at the start of the segment, before driving it.",
+  spikeHowSummary:"Does the tool connect to SPIKE and export the program directly?",
+  spikeHowBody:'There is no direct hub connection and no <span class="num">.llsp</span> file export from this page, as the SPIKE app project format is not available for reliable browser export. The two practical routes: <b>1)</b> the ready Pybricks code in the Export section below the main row — paste it into <span class="num">Pybricks Code</span> and upload it to the hub over <span class="num">USB</span> or <span class="num">Bluetooth</span>, and the robot will drive the same distances and turns. <b>2)</b> the ordered SPIKE block list — the student builds it in the same order and values in the <span class="num">LEGO Education SPIKE</span> app, and every block here carries the same name and colour as in the app. Before running, check the two motor ports in the Export section, and the wheel diameter and axle track in the Robot & wheel section below the main row.',
+  coordDefault:"Move the pointer over the mat to see coordinates",
+  play:"Play simulation",pause:"Pause",restart:"Restart from the beginning",simProgressAria:"Simulation progress",
+  speed:"Speed",simDist:"Distance travelled:",simSeg:"Current segment:",simHeading:"Robot heading:",simTime:"Time:",
+  addPointTitle:"Add a point by exact coordinates:",coordX:"X",coordY:"Y",
+  coordXAria:"X coordinate in centimetres",coordYAria:"Y coordinate in centimetres",
+  addPointBtn:"+ Add to current mode",
+  addPointDesc:"In centimetres from the top-left of the mat — handy for known points from the rulebook.",
+  card1Title:"Mat & calibration",
+  card1Desc:"All calculations are in centimetres at the mat's true size. Upload any category banner as an image or as the official printing PDF; it is stretched over the mat dimensions — with a PDF, the actual page size is read and the mat dimensions in centimetres are suggested automatically.",
+  category:"Age category",catElem:"Elementary",catJunior:"Junior",catSenior:"Senior",catCustom:"Custom",
+  matW:"Mat width (cm)",matH:"Mat depth (cm)",defaultMat:"Elementary 2026 banner",
+  card1Note:'The standard RoboMission table is the same for all categories: <span class="num">236.2 × 114.3</span> cm; only the banner changes. The origin is the top-left of the mat, X increases to the right and Y increases downward. Heading 0° is to the right (east) and 90° is up (north).',
+  card2Title:"Robot & wheel",
+  card2Desc:"Wheel diameter converts every distance into motor rotations and degrees: rotations = distance ÷ (π × diameter).",
+  wheelD:"Wheel diameter (cm)",robotL:"Robot length (cm)",robotW:"Robot width (cm)",
+  wheelCirc:"Wheel circumference",axleTrack:"Axle track (cm)",
+  card2Note:"The default 5.6 cm is the common SPIKE Prime wheel — adjust it to your robot's actual wheel and all rotations update instantly. Axle track is measured centre-to-centre of the wheels and is used in the Pybricks code for accurate turns.",
+  card3Title:"Measurement result",
+  footer:"<b>Koranitronix</b> — a field planning tool for WRO RoboMission · Figures are planning estimates before running on the real mat, and are affected by wheel slip and calibration accuracy.",
+  hintMeasure:"Measure mode: click any two points on the mat to get the distance between them in centimetres and the angle. A third click starts a new measurement; drag points to adjust, drag the mat to pan, and use the mouse wheel or pinch to zoom. The robot itself is draggable too: grab it and put it anywhere to set its start point.",
+  hintPath:"Path mode: drag the robot itself to where it should start, then click successive points to draw its path; drag any point — or the robot itself — to adjust it at any time. The movement table beside the mat updates instantly while you drag; switch there to SPIKE blocks, and the play button below the mat simulates the movement and highlights the current step.",
+  hintPan:"Pan mode: drag the mat to move around, zoom with the mouse wheel, a two-finger pinch or the zoom buttons, then return to Measure or Path mode for precise clicking. Drag the robot itself if you want to change its place and start point.",
+  robotAria:"Robot — drag it to put it anywhere on the mat, or focus it and move it with the arrow keys",
+  toastRobotPlaced:"Robot placed at ({x}, {y}) cm — that is the path start point",
+  toastPointAdded:"Point {n} added at ({x}, {y}) cm — keep clicking the mat to add the rest of the path",
+  measureEmpty:"Measure mode: click two points on the mat and the distance between them will appear in centimetres, with the angle and coordinates.",
+  measureOne:"Point A is at ({x}, {y}) cm — click the second point to complete the measurement.",
+  pointA:"Point A (X, Y)",pointB:"Point B (X, Y)",deltaX:"Horizontal difference ΔX",deltaY:"Vertical difference ΔY",
+  directionAB:"Heading from A to B",motorRot:"Motor rotations to drive it",motorDeg:"Motor degrees",rotUnit:"rot",
+  noteStart:"Program start",
+  noteMotors:"Movement motors",
+  noteSpeed:"Movement speed",
+  noteRotationCm:"Wheel calibration for <b>cm</b>",
+  noteTurn:"Turn <b>{dir} {deg}°</b> at <span class=\"num\">{pt}</span>",
+  leftAdv:"left",rightAdv:"right",left:"left",right:"right",
+  noteMove:"<b><span class=\"num\">{len}</span> cm</b> · <span class=\"num\">{from}</span> → <span class=\"num\">{to}</span>",
+  blocksSummary:"Total path <b class=\"num\">{tot}</b> cm in <b class=\"num\">{n}</b> segments · <b class=\"num\">{rot}</b> motor rotations. The blocks are drawn as in the SPIKE Prime app: yellow is the Events start block, pink are Movement blocks with the wheel icon and white value fields — build them in the same order and values, or export the ready Pybricks code from the Export section below the main row. The movement unit is <b>cm</b> by default and can be switched to rotations at the top of this panel; straight cm values are the segment lengths themselves, turn cm values come from the axle track, and the calibration block comes from the wheel diameter — adjust those in the robot settings if your robot differs.",
+  blocksEmpty:"After the start blocks, the movement steps will stack here as in the app. Choose Robot path mode and click successive points on the mat beside this panel, or press Demo path.",
+  tableEmpty:"Robot path mode: click successive points on the mat to draw the path; each segment's length, every turn and the motor rotations are calculated. Or try the Demo path button.",
+  totalPathUnit:"cm total path · {n} segments",
+  thSeg:"Segment",thTurn:"Turn at start",thDist:"Distance cm",thDir:"Heading",thRot:"Rotations",thDeg:"Degrees",total:"Total",
+  wheelCircVal:"{v} cm / rotation",
+  toastClearMeasure:"Measurement cleared",toastClearPath:"Path cleared — the start point stays at the robot; click the mat to add new points",toastChooseModeClear:"Choose Measure or Path mode first to clear its points",
+  toastDemo:"Demo path loaded — adjust its points, or clear it and draw your own",
+  toastChooseMode:"Choose Measure or Path mode first",
+  toastCategory:"Standard {cat} table: 236.2 × 114.3 cm — upload the category banner",
+  toastPorts:"Choose two different ports for the motors",
+  toastBannerLoaded:"Banner loaded — check the mat dimensions in calibration are correct",
+  toastDefaultMat:"Back to the default Elementary 2026 banner",
+  toastCsv:"Movement table exported as CSV",toastCopySteps:"Movement table copied — paste it into your code or notes",
+  toastPyCopy:"Pybricks code copied — paste it into Pybricks Code and upload it to the hub",
+  toastPyDownload:"Pybricks code downloaded — open it in Pybricks Code",
+  toastBlocksDownload:"Ordered SPIKE block list downloaded for the student",
+  customBanner:"Custom banner",
+  pdfLoading:"Reading the PDF and rendering its first page…",
+  pdfLoaded:"PDF banner loaded — page size {pw} × {ph} pt, so mat dimensions of {w} × {h} cm were suggested (editable in calibration)",
+  pdfNoLib:"Could not load the PDF reader library (pdf.js) — check your internet connection and try again, or upload the banner as an image.",
+  pdfError:"Could not read this PDF — check it is a valid, password-free PDF, or upload the banner as an image. The current banner is unchanged.",
+  csvHead:["Segment","Turn (degrees)","Turn direction","Distance (cm)","Heading (degrees)","Motor rotations","Motor degrees","From X","From Y","To X","To Y"],
+  csvMat:"Mat",csvWheel:"Wheel diameter",
+  copyTitle:"WRO path — {name} (mat {w}×{h} cm, wheel diameter {d} cm)",
+  copyTurn:"Turn {deg}° {dir}, then ",copyMove:"drive {len} cm ({rot} rotations / {deg}°) at heading {head}°",
+  copyTotal:"Total: {tot} cm · {rot} motor rotations"
+}};
+function t(key){ var d=T[S.lang]||T.ar; return d[key]!==undefined?d[key]:T.ar[key]; }
+function tf(key,vars){
+  var s=t(key);
+  Object.keys(vars||{}).forEach(function(k){ s=s.split("{"+k+"}").join(vars[k]); });
+  return s;
+}
+/* ================= state ================= */
+var S = {
+  lang: savedLang,                 // ar | en
+  mode: "measure",                 // measure | path | pan
+  category: "Elementary",
+  matName: "Elementary 2026",
+  matW: 236.2, matH: 114.3,
+  measure: [],                     // [{x,y}] cm, max 2
+  path: [],                        // [{x,y}] cm
+  robotStart: {x:18, y:57.15, head:0}, // where the robot sits before a path exists; dragging it seeds path[0]
+  undoStack: [],
+  selected: null,                  // {kind:'measure'|'path', i}
+  hover: null,                     // {x,y} cm or null
+  zoom: 1, panX: 0, panY: 0,
+  grid: true, snap: false,
+  wheelD: 5.6, robotL: 25, robotW: 25, axleTrack: 11.2,
+  view: "table",                   // table (default) | blocks
+  moveUnit: "cm",                  // cm (default) | rotations
+  leftPort: "A", rightPort: "B", speedPct: 50,
+  speed: 30,                       // cm/s
+  simT: 0, playing: false, timeline: null, raf: null, lastTs: null
+};
+var DEFAULT_IMG = "/wro-planner/mat-elementary-2026.jpg";
+var $ = function(id){ return document.getElementById(id); };
+var stage=$("stage"), world=$("world"), overlay=$("overlay"), pointsOverlay=$("pointsOverlay"), robotEl=$("robot"), matImg=$("matImg");
+
+/* ================= helpers ================= */
+function fmt(n,d){ if(d===undefined)d=1; return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function dist(a,b){ var dx=b.x-a.x, dy=b.y-a.y; return Math.sqrt(dx*dx+dy*dy); }
+/* heading: 0 = east (right), 90 = north (up), CCW positive */
+function heading(a,b){ return Math.atan2(-(b.y-a.y), b.x-a.x)*180/Math.PI; }
+function normAngle(a){ while(a>180)a-=360; while(a<=-180)a+=360; return a; }
+function turnAt(prev,cur,next){ return normAngle(heading(cur,next)-heading(prev,cur)); }
+function rotations(cm){ return cm/(Math.PI*S.wheelD); }
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("show");},2600);
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+/* ================= language ================= */
+function setText(id,key){ var el=$(id); if(el)el.textContent=t(key); }
+function setHtml(id,key){ var el=$(id); if(el)el.innerHTML=t(key); }
+function setAria(id,key){ var el=$(id); if(el)el.setAttribute("aria-label",t(key)); }
+function applyLang(lang){
+  S.lang=(lang==="en")?"en":"ar";
+  try{ localStorage.setItem(LANG_KEY,S.lang); }catch(e){}
+  document.documentElement.lang=S.lang;
+  document.documentElement.dir=(S.lang==="ar")?"rtl":"ltr";
+  document.title=t("title");
+  $("langAr").setAttribute("aria-pressed",S.lang==="ar");
+  $("langEn").setAttribute("aria-pressed",S.lang==="en");
+  setHtml("mainTitle","mainTitle"); setHtml("subText","sub");
+  setText("chipMatLabel","chipMat"); setText("chipPathLabel","chipPath"); setText("chipRotLabel","chipRot");
+  document.querySelectorAll(".cm-unit").forEach(function(el){ el.textContent=t("cm"); });
+  setAria("toolbar","toolbarAria"); setAria("modeSeg","modeAria");
+  setText("modeMeasure","modeMeasure"); setText("modePath","modePath"); setText("modePan","modePan");
+  setText("uploadLabel1","uploadBanner"); setText("uploadLabel2","uploadBanner");
+  setText("btnDemoSteps","demo");
+  setText("btnUndo","undo"); setText("btnClear","clear");
+  setText("gridLabel","grid"); setText("snapLabel","snap");
+  setAria("zoomOut","zoomOut"); setAria("zoomIn","zoomIn"); setText("zoomFit","fit");
+  setAria("pathCard","stepsAria"); setText("stepsTitle","stepsTitle"); setAria("viewSeg","viewAria");
+  setText("viewTable","viewTable"); setText("viewBlocks","viewBlocks");
+  setText("unitLabel","unitLabel"); setAria("unitSeg","unitAria");
+  setText("exportTitle","exportTitle"); setText("exportDesc","exportDesc");
+  setText("exportLabel","exportLabel"); setText("btnPyCopy","pyCopy"); setText("btnPyDownload","pyDownload");
+  setText("btnBlocksDownload","blocksDownload"); setText("btnCsv","csvBtn"); setText("btnCopy","copySteps");
+  setAria("exportSettings","exportSettingsAria");
+  setText("portLLabel","portL"); setText("portRLabel","portR");
+  setAria("portL","portLAria"); setAria("portR","portRAria");
+  setText("speedPctLabel","moveSpeed"); setText("turnNote","turnNote");
+  setText("spikeHowSummary","spikeHowSummary"); setHtml("spikeHowBody","spikeHowBody");
+  $("coordChip").textContent=t("coordDefault");
+  $("btnPlay").setAttribute("aria-label",t(S.playing?"pause":"play"));
+  setAria("btnRestart","restart"); setAria("simSlider","simProgressAria");
+  setText("speedLabelText","speed"); setText("cmPerSec","cmPerSec");
+  setText("simDistLabel","simDist"); setText("simSegLabel","simSeg");
+  setText("simHeadingLabel","simHeading"); setText("simTimeLabel","simTime"); setText("secUnit","sec");
+  setText("addPointTitle","addPointTitle"); setText("coordXLabel","coordX"); setText("coordYLabel","coordY");
+  setAria("ptX","coordXAria"); setAria("ptY","coordYAria");
+  setText("btnAddPoint","addPointBtn"); setText("addPointDesc","addPointDesc");
+  setText("card1Title","card1Title"); setText("card1Desc","card1Desc");
+  setText("categoryLabel","category");
+  setText("catElem","catElem"); setText("catJunior","catJunior");
+  setText("catSenior","catSenior"); setText("catCustom","catCustom");
+  setText("matWLabel","matW"); setText("matHLabel","matH"); setText("btnDefaultMat","defaultMat");
+  setHtml("card1Note","card1Note");
+  setText("card2Title","card2Title"); setText("card2Desc","card2Desc");
+  setText("wheelDLabel","wheelD"); setText("robotLLabel","robotL"); setText("robotWLabel","robotW");
+  setText("wheelCircLabel","wheelCirc"); setText("axleTrackLabel","axleTrack");
+  setText("card2Note","card2Note"); setText("card3Title","card3Title");
+  setHtml("footerText","footer");
+  $("hintText").textContent=t(S.mode==="measure"?"hintMeasure":S.mode==="path"?"hintPath":"hintPan");
+  setAria("robot","robotAria"); robotEl.title=t("robotAria");
+  renderAll();
+}
+$("langAr").addEventListener("click",function(){applyLang("ar");});
+$("langEn").addEventListener("click",function(){applyLang("en");});
+
+/* segments of the path with all derived numbers */
+function segments(){
+  var out=[];
+  for(var i=0;i<S.path.length-1;i++){
+    var a=S.path[i], b=S.path[i+1], len=dist(a,b);
+    out.push({
+      i:i, a:a, b:b, len:len, head:heading(a,b),
+      turn: i===0 ? null : turnAt(S.path[i-1],a,b),
+      rot: rotations(len)
+    });
+  }
+  return out;
+}
+function totalLen(){ return segments().reduce(function(s,g){return s+g.len;},0); }
+
+/* ================= stage geometry ================= */
+function layoutStage(){
+  stage.style.aspectRatio = S.matW + " / " + S.matH;
+  overlay.setAttribute("viewBox","0 0 "+S.matW+" "+S.matH);
+  pointsOverlay.setAttribute("viewBox","0 0 "+S.matW+" "+S.matH);
+  applyTransform();
+}
+function applyTransform(){
+  world.style.transform = "translate("+S.panX+"px,"+S.panY+"px) scale("+S.zoom+")";
+  $("zoomLabel").textContent = Math.round(S.zoom*100)+"%";
+}
+function setZoom(z, cx, cy){
+  var rect=stage.getBoundingClientRect();
+  if(cx===undefined){ cx=rect.width/2; cy=rect.height/2; }
+  var nz=clamp(z,0.5,8);
+  /* keep the point under (cx,cy) fixed */
+  S.panX = cx - (cx - S.panX) * (nz/S.zoom);
+  S.panY = cy - (cy - S.panY) * (nz/S.zoom);
+  S.zoom=nz;
+  clampPan(); applyTransform();
+}
+function clampPan(){
+  var rect=stage.getBoundingClientRect();
+  var w=rect.width*S.zoom, h=rect.height*S.zoom;
+  S.panX = w<=rect.width ? (rect.width-w)/2 : clamp(S.panX, rect.width-w, 0);
+  S.panY = h<=rect.height ? (rect.height-h)/2 : clamp(S.panY, rect.height-h, 0);
+}
+function fitView(){ S.zoom=1; S.panX=0; S.panY=0; applyTransform(); }
+
+/* pointer -> cm coordinates */
+function toCm(clientX, clientY, raw){
+  var r=world.getBoundingClientRect();
+  var x=(clientX-r.left)/r.width*S.matW;
+  var y=(clientY-r.top)/r.height*S.matH;
+  if(S.snap&&!raw){ x=Math.round(x); y=Math.round(y); }
+  return { x: clamp(x,0,S.matW), y: clamp(y,0,S.matH) };
+}
+
+/* ================= rendering ================= */
+function ptCircle(p,r,fill,stroke,kind,i,label){
+  var s='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r*2.1)+'" fill="transparent" data-kind="'+kind+'" data-i="'+i+'" style="pointer-events:all;cursor:move"/>';
+  s+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(r*1.5)+'" fill="rgba(255,255,255,.88)" pointer-events="none"/>';
+  s+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="0.55" pointer-events="none"/>';
+  if(label!==undefined){
+    s+='<text x="'+p.x+'" y="'+(p.y+1.15)+'" text-anchor="middle" font-size="3.1" font-weight="700" fill="#fff" font-family="Inter,sans-serif" pointer-events="none">'+label+'</text>';
+  }
+  return s;
+}
+function label(x,y,text,fill,size){
+  return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+(size||3.4)+'" font-weight="700" fill="'+fill+'" font-family="Inter,sans-serif" style="paint-order:stroke" stroke="rgba(255,255,255,.92)" stroke-width="1.1" pointer-events="none">'+text+'</text>';
+}
+function renderOverlay(){
+  var s="";
+  if(S.grid){
+    var x,y;
+    for(x=0;x<=S.matW+0.01;x+=10){
+      var major=Math.round(x)%50===0;
+      s+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+S.matH+'" stroke="'+(major?"rgba(59,36,120,.4)":"rgba(59,36,120,.16)")+'" stroke-width="'+(major?0.32:0.18)+'"/>';
+      if(major&&x>0&&x<S.matW) s+=label(x,4.6,String(Math.round(x)),"rgba(59,36,120,.85)",3);
+    }
+    for(y=0;y<=S.matH+0.01;y+=10){
+      var majY=Math.round(y)%50===0;
+      s+='<line x1="0" y1="'+y+'" x2="'+S.matW+'" y2="'+y+'" stroke="'+(majY?"rgba(59,36,120,.4)":"rgba(59,36,120,.16)")+'" stroke-width="'+(majY?0.32:0.18)+'"/>';
+      if(majY&&y>0&&y<S.matH) s+=label(5.2,y+1,String(Math.round(y)),"rgba(59,36,120,.85)",3);
+    }
+  }
+  /* path */
+  if(S.path.length>1){
+    var pts=S.path.map(function(p){return p.x+","+p.y;}).join(" ");
+    s+='<polyline points="'+pts+'" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>';
+    s+='<polyline points="'+pts+'" fill="none" stroke="#3B2478" stroke-width="0.95" stroke-linejoin="round" stroke-linecap="round"/>';
+    segments().forEach(function(g){
+      var mx=(g.a.x+g.b.x)/2, my=(g.a.y+g.b.y)/2;
+      s+=label(mx,my-2.2,fmt(g.len)+" cm","#3B2478",3.5);
+    });
+  }
+  /* path preview to cursor */
+  if(S.mode==="path"&&S.path.length>=1&&S.hover){
+    var last=S.path[S.path.length-1];
+    s+='<line x1="'+last.x+'" y1="'+last.y+'" x2="'+S.hover.x+'" y2="'+S.hover.y+'" stroke="#B8943A" stroke-width="0.7" stroke-dasharray="2.2 1.6"/>';
+    s+=label((last.x+S.hover.x)/2,(last.y+S.hover.y)/2-2.2,fmt(dist(last,S.hover))+" cm","#8a6d24",3.5);
+  }
+  /* measure */
+  if(S.measure.length===2){
+    var a=S.measure[0],b=S.measure[1];
+    s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>';
+    s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#B8943A" stroke-width="1" stroke-dasharray="3 1.8" stroke-linecap="round"/>';
+    s+=label((a.x+b.x)/2,(a.y+b.y)/2-2.4,fmt(dist(a,b))+" cm","#8a6d24",4.2);
+  }else if(S.measure.length===1&&S.hover){
+    var m=S.measure[0];
+    s+='<line x1="'+m.x+'" y1="'+m.y+'" x2="'+S.hover.x+'" y2="'+S.hover.y+'" stroke="#B8943A" stroke-width="0.8" stroke-dasharray="2.4 1.7"/>';
+    s+=label((m.x+S.hover.x)/2,(m.y+S.hover.y)/2-2.4,fmt(dist(m,S.hover))+" cm","#8a6d24",4);
+  }
+  /* points go in the layer above the robot (path under measure so measure
+     stays grabbable) — the start point sits under the robot's body and
+     must still show its numbered marker */
+  var ps="";
+  S.path.forEach(function(p,i){
+    var sel=S.selected&&S.selected.kind==="path"&&S.selected.i===i;
+    ps+=ptCircle(p,sel?2.45:2.1,sel?"#B8943A":"#3B2478","#fff","path",i,String(i+1));
+  });
+  S.measure.forEach(function(p,i){
+    var sel=S.selected&&S.selected.kind==="measure"&&S.selected.i===i;
+    ps+=ptCircle(p,sel?2.45:2.1,sel?"#3B2478":"#B8943A","#fff","measure",i,i===0?"A":"B");
+  });
+  overlay.innerHTML=s;
+  pointsOverlay.innerHTML=ps;
+}
+
+/* ================= robot + simulation ================= */
+function buildTimeline(){
+  var segs=segments(), phases=[], t=0, d=0;
+  var turnRate=90*(S.speed/30); /* deg per second */
+  segs.forEach(function(g,idx){
+    if(idx>0&&Math.abs(g.turn)>0.01){
+      var dur=Math.abs(g.turn)/turnRate;
+      phases.push({type:"turn",seg:idx,at:g.a,from:segs[idx-1].head,to:g.head,turn:g.turn,t0:t,t1:t+dur,dist:d});
+      t+=dur;
+    }
+    var ddur=g.len/S.speed;
+    phases.push({type:"drive",seg:idx,a:g.a,b:g.b,head:g.head,len:g.len,t0:t,t1:t+ddur,dist:d});
+    t+=ddur; d+=g.len;
+  });
+  S.timeline={phases:phases,totalTime:t,totalDist:d,segs:segs};
+  var slider=$("simSlider");
+  slider.max=fmt(t,2); slider.disabled=t===0;
+  $("btnPlay").disabled=t===0; $("btnRestart").disabled=t===0;
+}
+function poseAt(t){
+  var tl=S.timeline;
+  if(!tl||tl.phases.length===0){
+    if(S.path.length>=1) return {x:S.path[0].x,y:S.path[0].y,head:S.path.length>1?heading(S.path[0],S.path[1]):(S.robotStart.head||0),dist:0,seg:-1};
+    return {x:clamp(S.robotStart.x,0,S.matW),y:clamp(S.robotStart.y,0,S.matH),head:S.robotStart.head||0,dist:0,seg:-1};
+  }
+  t=clamp(t,0,tl.totalTime);
+  for(var i=0;i<tl.phases.length;i++){
+    var ph=tl.phases[i];
+    if(t<=ph.t1||i===tl.phases.length-1){
+      var f=ph.t1>ph.t0?clamp((t-ph.t0)/(ph.t1-ph.t0),0,1):1;
+      if(ph.type==="turn"){
+        return {x:ph.at.x,y:ph.at.y,head:normAngle(ph.from+ph.turn*f),dist:ph.dist,seg:ph.seg};
+      }
+      return {x:ph.a.x+(ph.b.x-ph.a.x)*f,y:ph.a.y+(ph.b.y-ph.a.y)*f,head:ph.head,dist:ph.dist+ph.len*f,seg:ph.seg};
+    }
+  }
+}
+/* Is cm point p on the robot as currently displayed? Rotated-rectangle test
+   over its footprint, padded so it is an easy touch target. */
+function robotHit(p){
+  var pose=poseAt(S.simT), h=pose.head*Math.PI/180;
+  var dx=p.x-pose.x, dy=p.y-pose.y;
+  var u=dx*Math.cos(h)-dy*Math.sin(h);   /* along the robot, front = +u */
+  var v=dx*Math.sin(h)+dy*Math.cos(h);   /* across the robot */
+  var pad=3;
+  return Math.abs(u)<=S.robotL/2+pad && Math.abs(v)<=S.robotW/2+pad;
+}
+/* Put the robot at pos: that becomes the path start point, seeding the path
+   with it when no path exists yet, so the next path clicks are waypoints. */
+function moveRobotTo(pos){
+  pos={x:clamp(pos.x,0,S.matW),y:clamp(pos.y,0,S.matH)};
+  if(S.snap){ pos.x=Math.round(pos.x); pos.y=Math.round(pos.y); }
+  S.robotStart={x:pos.x,y:pos.y,head:S.robotStart.head||0};
+  if(S.path.length===0)S.path=[pos]; else S.path[0]=pos;
+  S.selected={kind:"path",i:0};
+  stopSim(true); buildTimeline(); renderAll();
+  return pos;
+}
+function renderRobot(){
+  var pose=poseAt(S.simT);
+  robotEl.style.left=(pose.x/S.matW*100)+"%";
+  robotEl.style.top=(pose.y/S.matH*100)+"%";
+  robotEl.style.width=(S.robotL/S.matW*100)+"%";
+  robotEl.style.height=(S.robotW/S.matH*100)+"%";
+  robotEl.style.transform="translate(-50%,-50%) rotate("+(-pose.head)+"deg)";
+  $("simDist").textContent=fmt(pose.dist);
+  $("simSeg").textContent=pose.seg>=0?(pose.seg+1)+" / "+S.timeline.segs.length:"—";
+  $("simHeading").textContent=fmt(pose.head,0)+"°";
+  $("simTime").textContent=fmt(S.simT);
+  var slider=$("simSlider");
+  if(document.activeElement!==slider) slider.value=S.simT;
+  /* highlight current table row / SPIKE block */
+  var active=S.playing||S.simT>0;
+  var rows=document.querySelectorAll("#segTable tbody tr[data-seg]");
+  rows.forEach(function(r){ r.classList.toggle("current",active&&parseInt(r.getAttribute("data-seg"),10)===pose.seg); });
+  var blks=document.querySelectorAll(".blk[data-seg]");
+  var curBlk=null;
+  blks.forEach(function(b){
+    var on=active&&parseInt(b.getAttribute("data-seg"),10)===pose.seg;
+    b.classList.toggle("current",on);
+    if(on&&!curBlk)curBlk=b;
+  });
+  if(S.playing&&curBlk){
+    var box=$("pathResult"), br=curBlk.getBoundingClientRect(), xr=box.getBoundingClientRect();
+    if(br.top<xr.top+8||br.bottom>xr.bottom-8)box.scrollTop+=(br.top-xr.top)-14;
+  }
+}
+function stopSim(reset){
+  S.playing=false; S.lastTs=null;
+  if(S.raf)cancelAnimationFrame(S.raf); S.raf=null;
+  $("btnPlay").textContent="▶"; $("btnPlay").setAttribute("aria-label",t("play"));
+  if(reset)S.simT=0;
+}
+function simStep(ts){
+  if(!S.playing)return;
+  if(S.lastTs===null)S.lastTs=ts;
+  var dt=(ts-S.lastTs)/1000; S.lastTs=ts;
+  S.simT+=dt;
+  if(S.simT>=S.timeline.totalTime){ S.simT=S.timeline.totalTime; renderRobot(); stopSim(false); return; }
+  renderRobot();
+  S.raf=requestAnimationFrame(simStep);
+}
+
+/* ================= results panels ================= */
+function renderMeasure(){
+  var el=$("measureResult");
+  if(S.measure.length===0){
+    el.innerHTML='<div class="empty">'+t("measureEmpty")+'</div>';
+    return;
+  }
+  if(S.measure.length===1){
+    var p=S.measure[0];
+    el.innerHTML='<div class="empty">'+tf("measureOne",{x:'<span class="num">'+fmt(p.x)+'</span>',y:'<span class="num">'+fmt(p.y)+'</span>'})+'</div>';
+    return;
+  }
+  var a=S.measure[0],b=S.measure[1],d=dist(a,b);
+  el.innerHTML=
+    '<div class="big-result"><span class="val num">'+fmt(d)+'</span><span class="unit">'+t("cm")+'</span></div>'+
+    '<dl class="kv">'+
+    '<dt>'+t("pointA")+'</dt><dd class="num">'+fmt(a.x)+' , '+fmt(a.y)+'</dd>'+
+    '<dt>'+t("pointB")+'</dt><dd class="num">'+fmt(b.x)+' , '+fmt(b.y)+'</dd>'+
+    '<dt>'+t("deltaX")+'</dt><dd class="num">'+fmt(b.x-a.x)+' cm</dd>'+
+    '<dt>'+t("deltaY")+'</dt><dd class="num">'+fmt(b.y-a.y)+' cm</dd>'+
+    '<dt>'+t("directionAB")+'</dt><dd class="num">'+fmt(heading(a,b),0)+'°</dd>'+
+    '<dt>'+t("motorRot")+'</dt><dd class="num">'+fmt(rotations(d),2)+' '+t("rotUnit")+'</dd>'+
+    '<dt>'+t("motorDeg")+'</dt><dd class="num">'+fmt(rotations(d)*360,0)+'°</dd>'+
+    '</dl>';
+}
+function wheelIcon(){
+  var holes="";
+  for(var k=0;k<5;k++){
+    var a=(k*72-90)*Math.PI/180;
+    holes+='<circle cx="'+(12+6.1*Math.cos(a)).toFixed(1)+'" cy="'+(12+6.1*Math.sin(a)).toFixed(1)+'" r="1.9" fill="var(--blk)"/>';
+  }
+  return '<svg class="blk-icon" viewBox="0 0 24 24" aria-hidden="true">'+
+    '<circle cx="12" cy="12" r="10" fill="#fff"/>'+holes+
+    '<circle cx="12" cy="12" r="2.7" fill="var(--blk)"/></svg>';
+}
+function blkField(inner){ return '<span class="blk-field">'+inner+' <span class="caret">\u25be</span></span>'; }
+function blkVal(v){ return '<span class="blk-val">'+v+'</span>'; }
+function blkRow(cls,inner,note,seg,step){
+  return '<div class="blk-row"><div class="blk '+cls+'"'+
+    (seg!==undefined&&seg!==null?' data-seg="'+seg+'"':'')+'>'+
+    (step?'<span class="blk-step num">'+step+'</span>':'')+inner+'</div>'+
+    '<div class="blk-note">'+note+'</div></div>';
+}
+/* motor rotations for an in-place (steering 100 / -100) turn of |turn| degrees:
+   each wheel rolls (axleTrack/2) * angle around the centre */
+function turnRotations(turn){
+  return Math.abs(turn)*S.axleTrack/(360*S.wheelD);
+}
+/* wheel travel in cm for an in-place turn: quarter of pi*axleTrack per 90 deg */
+function turnCm(turn){
+  return Math.abs(turn)*Math.PI*S.axleTrack/360;
+}
+/* movement value in the selected unit: cm by default, rotations on request */
+function moveVal(cm,rot){
+  return S.moveUnit==="cm"
+    ? {v:fmt(cm), unit:"cm"}
+    : {v:fmt(rot,2), unit:"rotations"};
+}
+function startBlocks(){
+  var rows=[
+    blkRow("start",
+      '<span class="blk-play" aria-hidden="true"></span>when program starts',
+      t("noteStart")),
+    blkRow("",
+      wheelIcon()+'set movement motors to '+blkField(S.leftPort+' + '+S.rightPort),
+      t("noteMotors"))
+  ];
+  if(S.moveUnit==="cm"){
+    rows.push(blkRow("",
+      wheelIcon()+'set 1 motor rotation to '+blkVal(fmt(Math.PI*S.wheelD))+' '+blkField('cm')+' moved',
+      t("noteRotationCm")));
+  }
+  rows.push(blkRow("",
+    wheelIcon()+'set movement speed to '+blkVal(S.speedPct)+' %',
+    t("noteSpeed")));
+  return rows;
+}
+function renderBlocks(segs,tot){
+  var parts=startBlocks(), step=0;
+  segs.forEach(function(g){
+    if(g.turn!==null&&Math.abs(g.turn)>=0.5){
+      step++;
+      var left=g.turn>0;
+      var tv=moveVal(turnCm(g.turn),turnRotations(g.turn));
+      parts.push(blkRow("",
+        wheelIcon()+'move '+blkVal(left?'left: -100':'right: 100')+
+        ' for '+blkVal(tv.v)+' '+blkField(tv.unit),
+        tf("noteTurn",{dir:t(left?"leftAdv":"rightAdv"),deg:fmt(Math.abs(g.turn),0),pt:g.i+1}),
+        g.i,step));
+    }
+    step++;
+    var mv=moveVal(g.len,g.rot);
+    parts.push(blkRow("",
+      wheelIcon()+'move '+blkField('\u2191')+' for '+blkVal(mv.v)+' '+blkField(mv.unit),
+      tf("noteMove",{len:fmt(g.len),from:g.i+1,to:g.i+2}),
+      g.i,step));
+  });
+  return '<div class="blocks">'+parts.join("")+'</div>'+
+    '<p class="note" style="margin-top:10px">'+tf("blocksSummary",{tot:fmt(tot),n:segs.length,rot:fmt(rotations(tot),2)})+'</p>';
+}
+function renderPath(){
+  var el=$("pathResult"), segs=segments(), tot=totalLen();
+  el.classList.toggle("is-blocks",S.view==="blocks");
+  $("chipPath").textContent=fmt(tot);
+  $("chipRot").textContent=fmt(rotations(tot),2);
+  ["btnCsv","btnCopy","btnPyCopy","btnPyDownload","btnBlocksDownload"].forEach(function(id){
+    $(id).disabled=segs.length===0;
+  });
+  if(S.path.length<2){
+    if(S.view==="blocks"){
+      el.innerHTML='<div class="blocks">'+startBlocks().join("")+
+        '<div class="empty blocks-empty">'+t("blocksEmpty")+'</div></div>';
+    }else{
+      el.innerHTML='<div class="empty">'+t("tableEmpty")+'</div>';
+    }
+    return;
+  }
+  if(S.view==="blocks"){ el.innerHTML=renderBlocks(segs,tot); return; }
+  var rows=segs.map(function(g){
+    var turnCell="—";
+    if(g.turn!==null){
+      var cls=g.turn>0?"turn-left":"turn-right";
+      var word=t(g.turn>0?"left":"right");
+      turnCell='<span class="'+cls+'"><span class="num">'+fmt(Math.abs(g.turn),0)+'°</span> '+word+'</span>';
+    }
+    return '<tr data-seg="'+g.i+'"><td class="num">'+(g.i+1)+' → '+(g.i+2)+'</td>'+
+      '<td>'+turnCell+'</td>'+
+      '<td class="num">'+fmt(g.len)+'</td>'+
+      '<td class="num">'+fmt(g.head,0)+'°</td>'+
+      '<td class="num">'+fmt(g.rot,2)+'</td>'+
+      '<td class="num">'+fmt(g.rot*360,0)+'°</td></tr>';
+  }).join("");
+  el.innerHTML=
+    '<div class="big-result"><span class="val num">'+fmt(tot)+'</span><span class="unit">'+tf("totalPathUnit",{n:'<span class="num">'+segs.length+'</span>'})+'</span></div>'+
+    '<div class="table-wrap"><table id="segTable"><thead><tr>'+
+    '<th>'+t("thSeg")+'</th><th>'+t("thTurn")+'</th><th>'+t("thDist")+'</th><th>'+t("thDir")+'</th><th>'+t("thRot")+'</th><th>'+t("thDeg")+'</th>'+
+    '</tr></thead><tbody>'+rows+
+    '<tr class="total"><td>'+t("total")+'</td><td></td><td class="num">'+fmt(tot)+'</td><td></td>'+
+    '<td class="num">'+fmt(rotations(tot),2)+'</td><td class="num">'+fmt(rotations(tot)*360,0)+'°</td></tr>'+
+    '</tbody></table></div>';
+}
+function renderAll(){
+  renderOverlay(); renderMeasure(); renderPath(); renderRobot();
+  $("btnUndo").disabled=S.undoStack.length===0;
+  $("chipDims").textContent=fmt(S.matW)+" × "+fmt(S.matH);
+  $("matLabel").innerHTML=esc(S.matName)+' <span class="gold num">'+fmt(S.matW)+" × "+fmt(S.matH)+" cm</span>";
+  $("wheelCirc").value=tf("wheelCircVal",{v:fmt(Math.PI*S.wheelD)});
+}
+function pathChanged(){
+  stopSim(true); buildTimeline(); renderAll();
+}
+
+/* ================= modes & hints ================= */
+function hintFor(m){ return t(m==="measure"?"hintMeasure":m==="path"?"hintPath":"hintPan"); }
+function setMode(m){
+  S.mode=m; S.hover=null;
+  if(m==="path"&&S.path.length===0){
+    S.path=[{x:clamp(S.robotStart.x,0,S.matW),y:clamp(S.robotStart.y,0,S.matH)}];
+    S.selected={kind:"path",i:0};
+  }
+  $("modeMeasure").setAttribute("aria-pressed",m==="measure");
+  $("modePath").setAttribute("aria-pressed",m==="path");
+  $("modePan").setAttribute("aria-pressed",m==="pan");
+  stage.classList.toggle("pan",m==="pan");
+  $("hintText").textContent=hintFor(m);
+  renderAll();
+}
+$("modeMeasure").addEventListener("click",function(){setMode("measure");});
+$("modePath").addEventListener("click",function(){setMode("path");});
+$("modePan").addEventListener("click",function(){setMode("pan");});
+
+/* ================= pointer interaction ================= */
+var pointers=new Map(), drag=null, pinch=null;
+stage.addEventListener("pointerdown",function(e){
+  stage.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    var pts=Array.from(pointers.values());
+    pinch={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:S.zoom,
+           mx:(pts[0].x+pts[1].x)/2,my:(pts[0].y+pts[1].y)/2,panX:S.panX,panY:S.panY};
+    drag=null; robotEl.classList.remove("dragging"); stage.style.cursor=""; return;
+  }
+  var kind=e.target.getAttribute&&e.target.getAttribute("data-kind");
+  var i=kind?parseInt(e.target.getAttribute("data-i"),10):null;
+  var p=toCm(e.clientX,e.clientY,true);
+  /* explicit points win, except the path start: grabbing it means grabbing
+     the robot. The robot is grabbable in every mode, pan included. */
+  if(kind&&(S.mode!=="pan")&&!(kind==="path"&&i===0)){
+    S.selected={kind:kind,i:i};
+    if(kind==="path")pushUndo();
+    drag={type:"point",kind:kind,i:i,moved:false};
+    renderOverlay();
+  }else if(robotHit(p)){
+    var pose=poseAt(S.simT);
+    drag={type:"robot",startX:e.clientX,startY:e.clientY,
+          offX:p.x-pose.x,offY:p.y-pose.y,moved:false,undoPushed:false,pos:null};
+    stage.style.cursor="grabbing";
+  }else{
+    drag={type:"maybe",startX:e.clientX,startY:e.clientY,panX:S.panX,panY:S.panY,moved:false};
+  }
+});
+stage.addEventListener("pointermove",function(e){
+  var p=toCm(e.clientX,e.clientY);
+  S.hover=(p.x>=0&&p.y>=0)?p:null;
+  $("coordChip").innerHTML=t("coordX")+' <b class="num">'+fmt(p.x)+'</b> '+t("cm")+' · '+t("coordY")+' <b class="num">'+fmt(p.y)+'</b> '+t("cm");
+  if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pointers.size===2){
+    var pts=Array.from(pointers.values());
+    var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    var mx=(pts[0].x+pts[1].x)/2,my=(pts[0].y+pts[1].y)/2;
+    var rect=stage.getBoundingClientRect();
+    S.panX=pinch.panX; S.panY=pinch.panY; S.zoom=pinch.zoom;
+    setZoom(pinch.zoom*d/pinch.d, pinch.mx-rect.left, pinch.my-rect.top);
+    S.panX+=(mx-pinch.mx); S.panY+=(my-pinch.my); clampPan(); applyTransform();
+    return;
+  }
+  if(!drag){
+    stage.style.cursor=robotHit(p)?"grab":"";
+    if(S.mode!=="pan")renderOverlay();
+    return;
+  }
+  if(drag.type==="robot"){
+    /* only a real drag moves the robot; a plain click adds a point on release */
+    if(!drag.moved&&Math.abs(e.clientX-drag.startX)+Math.abs(e.clientY-drag.startY)<=8)return;
+    if(!drag.undoPushed){ pushUndo(); drag.undoPushed=true; }
+    drag.moved=true;
+    robotEl.classList.add("dragging");
+    var rp=toCm(e.clientX,e.clientY,true);
+    drag.pos=moveRobotTo({x:rp.x-drag.offX,y:rp.y-drag.offY});
+  }else if(drag.type==="point"){
+    drag.moved=true;
+    if(drag.kind==="measure")S.measure[drag.i]=p; else S.path[drag.i]=p;
+    if(drag.kind==="path"){
+      if(drag.i===0)S.robotStart={x:p.x,y:p.y,head:S.robotStart.head||0};
+      stopSim(true); buildTimeline();
+    }
+    renderAll();
+  }else{
+    var dx=e.clientX-drag.startX, dy=e.clientY-drag.startY;
+    if(Math.abs(dx)+Math.abs(dy)>12)drag.moved=true;
+    if(drag.moved&&(S.mode==="pan"||S.zoom>1)){
+      S.panX=drag.panX+dx; S.panY=drag.panY+dy; clampPan(); applyTransform();
+    }
+  }
+});
+/* Add a point for the current mode at cm position p. Used by mat clicks
+   and by plain clicks on the robot itself, so the robot's footprint is
+   never a dead zone that silently swallows path/measure points. */
+function addPointAt(p){
+  if(S.mode==="measure"){
+    if(S.measure.length>=2)S.measure=[];
+    S.measure.push(p);
+    S.selected={kind:"measure",i:S.measure.length-1};
+    renderAll();
+  }else if(S.mode==="path"){
+    var last=S.path[S.path.length-1];
+    if(last&&dist(last,p)<1.5){ /* tap on the last point: select, don't duplicate */
+      S.selected={kind:"path",i:S.path.length-1}; renderOverlay(); return;
+    }
+    pushUndo();
+    S.path.push(p);
+    if(S.path.length===1)S.robotStart={x:p.x,y:p.y,head:S.robotStart.head||0};
+    S.selected={kind:"path",i:S.path.length-1};
+    pathChanged();
+    toast(tf("toastPointAdded",{n:S.path.length,x:fmt(p.x),y:fmt(p.y)}));
+  }
+}
+function endPointer(e){
+  var wasPinch=!!pinch;
+  pointers.delete(e.pointerId);
+  if(pointers.size<2)pinch=null;
+  if(!drag||wasPinch){drag=null;robotEl.classList.remove("dragging");stage.style.cursor="";return;}
+  if(drag.type==="robot"){
+    robotEl.classList.remove("dragging"); stage.style.cursor="";
+    if(drag.moved&&drag.pos)toast(tf("toastRobotPlaced",{x:fmt(drag.pos.x),y:fmt(drag.pos.y)}));
+    else if(!drag.moved&&S.mode!=="pan")addPointAt(toCm(e.clientX,e.clientY));
+    drag=null; return;
+  }
+  if(drag.type==="maybe"&&!drag.moved&&S.mode!=="pan"){
+    addPointAt(toCm(e.clientX,e.clientY));
+  }
+  if(drag.type==="point"&&!drag.moved&&drag.kind==="path"){
+    S.undoStack.pop(); /* a plain select click is not an edit */
+    $("btnUndo").disabled=S.undoStack.length===0;
+  }
+  drag=null;
+}
+stage.addEventListener("pointerup",endPointer);
+stage.addEventListener("pointercancel",function(e){pointers.delete(e.pointerId);pinch=null;drag=null;robotEl.classList.remove("dragging");stage.style.cursor="";});
+stage.addEventListener("pointerleave",function(){S.hover=null;if(!drag)stage.style.cursor="";renderOverlay();});
+stage.addEventListener("wheel",function(e){
+  e.preventDefault();
+  var rect=stage.getBoundingClientRect();
+  setZoom(S.zoom*(e.deltaY<0?1.13:1/1.13), e.clientX-rect.left, e.clientY-rect.top);
+},{passive:false});
+
+/* keyboard placement: focus the robot, arrows move it 1 cm (Shift = 5 cm) */
+robotEl.addEventListener("keydown",function(e){
+  var step=e.shiftKey?5:1, dx=0, dy=0;
+  if(e.key==="ArrowRight")dx=step;
+  else if(e.key==="ArrowLeft")dx=-step;
+  else if(e.key==="ArrowDown")dy=step;
+  else if(e.key==="ArrowUp")dy=-step;
+  else return;
+  e.preventDefault();
+  pushUndo();
+  var pose=poseAt(0);
+  moveRobotTo({x:pose.x+dx,y:pose.y+dy});
+});
+
+/* zoom buttons */
+$("zoomIn").addEventListener("click",function(){setZoom(S.zoom*1.3);});
+$("zoomOut").addEventListener("click",function(){setZoom(S.zoom/1.3);});
+$("zoomFit").addEventListener("click",fitView);
+$("chkGrid").addEventListener("change",function(e){S.grid=e.target.checked;renderOverlay();});
+$("chkSnap").addEventListener("change",function(e){S.snap=e.target.checked;});
+
+/* ================= editing actions ================= */
+function pushUndo(){
+  S.undoStack.push(JSON.stringify({path:S.path,robotStart:S.robotStart}));
+  if(S.undoStack.length>60)S.undoStack.shift();
+  $("btnUndo").disabled=false;
+}
+$("btnUndo").addEventListener("click",function(){
+  if(!S.undoStack.length)return;
+  var snap=JSON.parse(S.undoStack.pop());
+  if(Array.isArray(snap)){ S.path=snap; }
+  else{ S.path=snap.path||[]; if(snap.robotStart)S.robotStart=snap.robotStart; }
+  S.selected=null; pathChanged();
+});
+$("btnClear").addEventListener("click",function(){
+  if(S.mode==="measure"){ S.measure=[]; S.selected=null; renderAll(); toast(t("toastClearMeasure")); }
+  else if(S.mode==="path"){
+    if(S.path.length>1)pushUndo();
+    var start=S.path.length?S.path[0]:{x:clamp(S.robotStart.x,0,S.matW),y:clamp(S.robotStart.y,0,S.matH)};
+    S.path=[start]; S.robotStart={x:start.x,y:start.y,head:S.robotStart.head||0};
+    S.selected={kind:"path",i:0}; pathChanged(); toast(t("toastClearPath"));
+  }
+  else toast(t("toastChooseModeClear"));
+});
+function loadDemo(){
+  pushUndo();
+  var fx=S.matW/236.2, fy=S.matH/114.3;
+  S.path=[[62,57],[96,57],[110,59],[128,63],[142,63],[161,54],[175,49],[198,40]]
+    .map(function(p){return {x:p[0]*fx,y:p[1]*fy};});
+  S.robotStart={x:S.path[0].x,y:S.path[0].y,head:0};
+  S.selected=null; setMode("path"); pathChanged();
+  toast(t("toastDemo"));
+}
+$("btnDemoSteps").addEventListener("click",loadDemo);
+$("btnAddPoint").addEventListener("click",function(){
+  var p={x:clamp(parseFloat($("ptX").value)||0,0,S.matW),y:clamp(parseFloat($("ptY").value)||0,0,S.matH)};
+  if(S.mode==="pan"){ toast(t("toastChooseMode")); return; }
+  if(S.mode==="measure"){
+    if(S.measure.length>=2)S.measure=[];
+    S.measure.push(p); S.selected={kind:"measure",i:S.measure.length-1}; renderAll();
+  }else{
+    pushUndo(); S.path.push(p);
+    if(S.path.length===1)S.robotStart={x:p.x,y:p.y,head:S.robotStart.head||0};
+    S.selected={kind:"path",i:S.path.length-1}; pathChanged();
+  }
+  toast(tf("toastPointAdded",{n:S.mode==="measure"?S.measure.length:S.path.length,x:fmt(p.x),y:fmt(p.y)}));
+});
+document.addEventListener("keydown",function(e){
+  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();$("btnUndo").click();}
+  else if((e.key==="Delete"||e.key==="Backspace")&&S.selected){
+    e.preventDefault();
+    if(S.selected.kind==="path"){pushUndo();S.path.splice(S.selected.i,1);if(S.path.length)S.robotStart={x:S.path[0].x,y:S.path[0].y,head:S.robotStart.head||0};S.selected=null;pathChanged();}
+    else{S.measure.splice(S.selected.i,1);S.selected=null;renderAll();}
+  }
+  else if(e.key==="Escape"){S.selected=null;renderOverlay();}
+});
+
+/* ================= settings ================= */
+function numVal(id,fallback){ var v=parseFloat($(id).value); return isFinite(v)&&v>0?v:fallback; }
+$("matW").addEventListener("change",function(){S.matW=numVal("matW",236.2);layoutStage();pathChanged();});
+$("matH").addEventListener("change",function(){S.matH=numVal("matH",114.3);layoutStage();pathChanged();});
+$("category").addEventListener("change",function(e){
+  S.category=e.target.value;
+  if(S.category!=="Custom"){
+    S.matW=236.2; S.matH=114.3;
+    $("matW").value="236.2"; $("matH").value="114.3";
+    if(S.matName.indexOf("2026")>-1||/Elementary|Junior|Senior/.test(S.matName))
+      S.matName=S.category+(S.matName.indexOf("2026")>-1?" 2026":"");
+    layoutStage(); pathChanged();
+    toast(tf("toastCategory",{cat:S.category}));
+  }
+});
+$("wheelD").addEventListener("change",function(){S.wheelD=numVal("wheelD",5.6);renderAll();});
+$("axleTrack").addEventListener("change",function(){S.axleTrack=numVal("axleTrack",11.2);renderPath();renderRobot();});
+function setView(v){
+  S.view=v;
+  $("viewBlocks").setAttribute("aria-pressed",v==="blocks");
+  $("viewTable").setAttribute("aria-pressed",v==="table");
+  renderPath(); renderRobot();
+}
+$("viewBlocks").addEventListener("click",function(){setView("blocks");});
+$("viewTable").addEventListener("click",function(){setView("table");});
+function setMoveUnit(u){
+  S.moveUnit=(u==="rotations")?"rotations":"cm";
+  $("unitCm").setAttribute("aria-pressed",S.moveUnit==="cm");
+  $("unitRot").setAttribute("aria-pressed",S.moveUnit==="rotations");
+  renderPath(); renderRobot();
+}
+$("unitCm").addEventListener("click",function(){setMoveUnit("cm");});
+$("unitRot").addEventListener("click",function(){setMoveUnit("rotations");});
+$("portL").addEventListener("change",function(e){
+  if(e.target.value===S.rightPort){ e.target.value=S.leftPort; toast(t("toastPorts")); return; }
+  S.leftPort=e.target.value; renderPath();
+});
+$("portR").addEventListener("change",function(e){
+  if(e.target.value===S.leftPort){ e.target.value=S.rightPort; toast(t("toastPorts")); return; }
+  S.rightPort=e.target.value; renderPath();
+});
+$("speedPct").addEventListener("change",function(e){
+  S.speedPct=clamp(Math.round(parseFloat(e.target.value)||50),5,100);
+  e.target.value=S.speedPct; renderPath();
+});
+$("robotL").addEventListener("change",function(){S.robotL=numVal("robotL",25);renderRobot();});
+$("robotW").addEventListener("change",function(){S.robotW=numVal("robotW",25);renderRobot();});
+
+/* upload banner: image, or official WRO printing PDF.
+   For a PDF, page 1 is rendered to a high-resolution canvas and used as
+   the mat background, and the page's true print size (PDF points,
+   72 pt = 1 inch = 2.54 cm) suggests the mat dimensions in cm —
+   e.g. the Elementary file: 6695 x 3240 pt = 236.2 x 114.3 cm. */
+var bannerObjectUrl=null;
+function setBannerImage(url,onload){
+  if(bannerObjectUrl&&bannerObjectUrl!==url)URL.revokeObjectURL(bannerObjectUrl);
+  bannerObjectUrl=url;
+  matImg.onload=onload||null;
+  matImg.src=url;
+}
+function bannerName(f){
+  return (S.category==="Custom"?t("customBanner"):S.category)+" · "+f.name.replace(/\.[^.]+$/,"").slice(0,34);
+}
+/* pdf.js 3.11.174 is served from this folder and loaded on the first PDF upload */
+var PDFJS_DIR="/wro-planner/vendor/pdfjs/", pdfLibPromise=null;
+function loadPdfLib(){
+  if(typeof pdfjsLib!=="undefined")return Promise.resolve();
+  if(!pdfLibPromise){
+    pdfLibPromise=new Promise(function(resolve,reject){
+      var sc=document.createElement("script");
+      sc.src=PDFJS_DIR+"pdf.min.js";
+      sc.onload=function(){ typeof pdfjsLib!=="undefined"?resolve():reject(); };
+      sc.onerror=function(){ pdfLibPromise=null; sc.remove(); reject(); };
+      document.head.appendChild(sc);
+    });
+  }
+  return pdfLibPromise;
+}
+function loadPdfBanner(f){
+  toast(t("pdfLoading"));
+  loadPdfLib().then(function(){ renderPdfBanner(f); },function(){ toast(t("pdfNoLib")); });
+}
+function renderPdfBanner(f){
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_DIR+"pdf.worker.min.js";
+  f.arrayBuffer().then(function(buf){
+    return pdfjsLib.getDocument({data:buf}).promise;
+  }).then(function(pdf){
+    return pdf.getPage(1);
+  }).then(function(page){
+    var vp=page.getViewport({scale:1}); /* width/height in PDF points */
+    var wCm=vp.width*2.54/72, hCm=vp.height*2.54/72;
+    /* render at ~3400 px wide so mat details stay sharp when zoomed */
+    var scale=clamp(3400/vp.width,0.35,4);
+    var rv=page.getViewport({scale:scale});
+    var canvas=document.createElement("canvas");
+    canvas.width=Math.round(rv.width); canvas.height=Math.round(rv.height);
+    return page.render({canvasContext:canvas.getContext("2d"),viewport:rv}).promise.then(function(){
+      return {canvas:canvas,pw:vp.width,ph:vp.height,wCm:wCm,hCm:hCm};
+    });
+  }).then(function(r){
+    r.canvas.toBlob(function(blob){
+      if(!blob){ toast(t("pdfError")); return; }
+      setBannerImage(URL.createObjectURL(blob));
+      S.matName=bannerName(f);
+      /* suggest the mat size read from the PDF page (still editable) */
+      S.matW=Math.round(r.wCm*10)/10; S.matH=Math.round(r.hCm*10)/10;
+      $("matW").value=fmt(S.matW); $("matH").value=fmt(S.matH);
+      layoutStage(); pathChanged();
+      toast(tf("pdfLoaded",{pw:Math.round(r.pw),ph:Math.round(r.ph),w:fmt(S.matW),h:fmt(S.matH)}));
+    },"image/jpeg",0.92);
+  }).catch(function(err){
+    if(window.console)console.warn("PDF banner load failed:",err);
+    toast(t("pdfError"));
+  });
+}
+$("fileInput").addEventListener("change",function(e){
+  var f=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(!f)return;
+  var isPdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name);
+  if(isPdf){ loadPdfBanner(f); return; }
+  setBannerImage(URL.createObjectURL(f),function(){ toast(t("toastBannerLoaded")); });
+  S.matName=bannerName(f);
+  renderAll();
+});
+$("btnDefaultMat").addEventListener("click",function(){
+  matImg.onload=null;
+  if(bannerObjectUrl){ URL.revokeObjectURL(bannerObjectUrl); bannerObjectUrl=null; }
+  matImg.src=DEFAULT_IMG;
+  S.category="Elementary"; $("category").value="Elementary";
+  S.matW=236.2; S.matH=114.3; $("matW").value="236.2"; $("matH").value="114.3";
+  S.matName="Elementary 2026";
+  layoutStage(); pathChanged();
+  toast(t("toastDefaultMat"));
+});
+
+/* ================= simulation controls ================= */
+$("btnPlay").addEventListener("click",function(){
+  if(!S.timeline||S.timeline.totalTime===0)return;
+  if(S.playing){ stopSim(false); renderRobot(); return; }
+  if(S.simT>=S.timeline.totalTime-0.001)S.simT=0;
+  S.playing=true; S.lastTs=null;
+  this.textContent="⏸"; this.setAttribute("aria-label",t("pause"));
+  S.raf=requestAnimationFrame(simStep);
+});
+$("btnRestart").addEventListener("click",function(){stopSim(true);renderRobot();});
+$("simSlider").addEventListener("input",function(e){
+  stopSim(false); S.simT=parseFloat(e.target.value)||0; renderRobot();
+});
+$("speedRange").addEventListener("input",function(e){
+  var frac=S.timeline&&S.timeline.totalTime>0?S.simT/S.timeline.totalTime:0;
+  S.speed=parseFloat(e.target.value)||30;
+  $("speedLabel").textContent=S.speed;
+  buildTimeline();
+  S.simT=frac*(S.timeline?S.timeline.totalTime:0);
+  renderRobot();
+});
+
+/* ================= export ================= */
+function exportRows(){
+  return segments().map(function(g){
+    return {
+      seg:(g.i+1)+"->"+(g.i+2),
+      turn:g.turn===null?"":fmt(g.turn,0),
+      turnWord:g.turn===null?"":t(g.turn>0?"left":"right"),
+      len:fmt(g.len), head:fmt(g.head,0),
+      rot:fmt(g.rot,2), deg:fmt(g.rot*360,0),
+      fromX:fmt(g.a.x),fromY:fmt(g.a.y),toX:fmt(g.b.x),toY:fmt(g.b.y)
+    };
+  });
+}
+$("btnCsv").addEventListener("click",function(){
+  var rows=exportRows(); if(!rows.length)return;
+  var head=t("csvHead");
+  var lines=[head.join(",")].concat(rows.map(function(r){
+    return [r.seg,r.turn,r.turnWord,r.len,r.head,r.rot,r.deg,r.fromX,r.fromY,r.toX,r.toY].join(",");
+  }));
+  lines.push([t("total"),"","",fmt(totalLen()),"",fmt(rotations(totalLen()),2),fmt(rotations(totalLen())*360,0),"","","",""].join(","));
+  lines.push([]);
+  lines.push([t("csvMat"),S.matName,fmt(S.matW)+"x"+fmt(S.matH)+" cm",t("csvWheel"),fmt(S.wheelD)+" cm"].join(","));
+  var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="wro-path-"+S.category.toLowerCase()+".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  toast(t("toastCsv"));
+});
+$("btnCopy").addEventListener("click",function(){
+  var rows=exportRows(); if(!rows.length)return;
+  var txt=tf("copyTitle",{name:S.matName,w:fmt(S.matW),h:fmt(S.matH),d:fmt(S.wheelD)})+"\n";
+  rows.forEach(function(r,i){
+    txt+=(i+1)+") ";
+    if(r.turn!=="")txt+=tf("copyTurn",{deg:Math.abs(parseFloat(r.turn)),dir:r.turnWord});
+    txt+=tf("copyMove",{len:r.len,rot:r.rot,deg:r.deg,head:r.head})+"\n";
+  });
+  txt+=tf("copyTotal",{tot:fmt(totalLen()),rot:fmt(rotations(totalLen()),2)});
+  function done(){toast(t("toastCopySteps"));}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});
+  }else{fallbackCopy(txt);done();}
+});
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");
+  ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  ta.remove();
+}
+
+/* ================= SPIKE / Pybricks export ================= */
+function downloadText(name,content,type){
+  var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+function copyText(txt,msg){
+  function done(){toast(msg);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});
+  }else{fallbackCopy(txt);done();}
+}
+/* Pybricks DriveBase: straight(mm), turn(deg) with positive = clockwise (right).
+   Our turn is positive = left, so the sign flips. */
+function pybricksCode(){
+  var segs=segments(), step=0;
+  var L=[];
+  L.push("# WRO Mat Planner -> Pybricks (SPIKE Prime)");
+  L.push("# Mat: "+S.matName+" ("+fmt(S.matW)+" x "+fmt(S.matH)+" cm)");
+  L.push("# Wheel diameter: "+fmt(S.wheelD)+" cm | Axle track: "+fmt(S.axleTrack)+" cm");
+  L.push("# Motors: left = Port."+S.leftPort+", right = Port."+S.rightPort+"  (change if your build differs)");
+  L.push("# Paste into Pybricks Code and run on the hub via USB or Bluetooth.");
+  L.push("");
+  L.push("from pybricks.hubs import PrimeHub");
+  L.push("from pybricks.pupdevices import Motor");
+  L.push("from pybricks.parameters import Port");
+  L.push("from pybricks.robotics import DriveBase");
+  L.push("");
+  L.push("hub = PrimeHub()");
+  L.push("left_motor = Motor(Port."+S.leftPort+")");
+  L.push("right_motor = Motor(Port."+S.rightPort+")");
+  L.push("robot = DriveBase(left_motor, right_motor, wheel_diameter="+fmt(S.wheelD*10,1)+", axle_track="+fmt(S.axleTrack*10,1)+")");
+  L.push("robot.settings(straight_speed="+Math.round(S.speedPct*5)+", straight_acceleration=500, turn_rate=90, turn_acceleration=300)");
+  L.push("");
+  segs.forEach(function(g){
+    if(g.turn!==null&&Math.abs(g.turn)>=0.5){
+      step++;
+      L.push("# Step "+step+": turn "+fmt(Math.abs(g.turn),0)+" degrees "+(g.turn>0?"left (counterclockwise)":"right (clockwise)")+" at point "+(g.i+1));
+      L.push("robot.turn("+fmt(-g.turn,1)+")");
+    }
+    step++;
+    L.push("# Step "+step+": move straight "+fmt(g.len)+" cm (point "+(g.i+1)+" -> "+(g.i+2)+", "+fmt(g.rot,2)+" motor rotations)");
+    L.push("robot.straight("+fmt(g.len*10,1)+")");
+  });
+  L.push("");
+  L.push("robot.stop()");
+  L.push("");
+  return L.join("\n");
+}
+function spikeBlockList(){
+  var segs=segments(), step=0, L=[];
+  L.push("WRO Mat Planner — SPIKE Prime block list");
+  L.push("Mat: "+S.matName+" ("+fmt(S.matW)+" x "+fmt(S.matH)+" cm) | Wheel diameter: "+fmt(S.wheelD)+" cm");
+  L.push("Build these blocks in this exact order in the LEGO Education SPIKE app.");
+  L.push("");
+  L.push("[Events - yellow]  when program starts");
+  L.push("[Movement - pink]  set movement motors to "+S.leftPort+" + "+S.rightPort);
+  if(S.moveUnit==="cm")
+    L.push("[Movement - pink]  set 1 motor rotation to "+fmt(Math.PI*S.wheelD)+" cm moved   (calibrate the wheel before using cm)");
+  L.push("[Movement - pink]  set movement speed to "+S.speedPct+" %");
+  segs.forEach(function(g){
+    if(g.turn!==null&&Math.abs(g.turn)>=0.5){
+      step++;
+      var tv=moveVal(turnCm(g.turn),turnRotations(g.turn));
+      L.push(step+". [Movement - pink]  move "+(g.turn>0?"left: -100":"right: 100")+" for "+tv.v+" "+tv.unit+
+             "   (turn in place "+fmt(Math.abs(g.turn),0)+" degrees "+(g.turn>0?"left":"right")+" at point "+(g.i+1)+")");
+    }
+    step++;
+    var mv=moveVal(g.len,g.rot);
+    L.push(step+". [Movement - pink]  move \u2191 for "+mv.v+" "+mv.unit+
+           "   (move straight "+fmt(g.len)+" cm, point "+(g.i+1)+" -> "+(g.i+2)+")");
+  });
+  L.push("");
+  L.push("Total path: "+fmt(totalLen())+" cm, "+fmt(rotations(totalLen()),2)+" motor rotations.");
+  L.push("Note: this is a build list, not a .llsp project file. For a ready-to-run program, use the Pybricks (.py) export from WRO Mat Planner.");
+  L.push("");
+  return L.join("\n");
+}
+$("btnPyCopy").addEventListener("click",function(){
+  if(!segments().length)return;
+  copyText(pybricksCode(),t("toastPyCopy"));
+});
+$("btnPyDownload").addEventListener("click",function(){
+  if(!segments().length)return;
+  downloadText("wro-path-"+S.category.toLowerCase()+".py",pybricksCode(),"text/x-python;charset=utf-8");
+  toast(t("toastPyDownload"));
+});
+$("btnBlocksDownload").addEventListener("click",function(){
+  if(!segments().length)return;
+  downloadText("wro-spike-blocks-"+S.category.toLowerCase()+".txt",spikeBlockList());
+  toast(t("toastBlocksDownload"));
+});
+
+/* ================= init ================= */
+window.addEventListener("resize",function(){clampPan();applyTransform();});
+layoutStage();
+buildTimeline();
+setMode("measure");
+applyLang(S.lang); /* restores the saved language and renders everything */
+</script>
+</body>
+</html>
