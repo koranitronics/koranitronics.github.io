@@ -273,6 +273,8 @@ html[lang="ar"] .hero h1{font-size:clamp(1.9rem,4.5vw,3.4rem);letter-spacing:0}
 .certs li{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding-block:.75rem;border-bottom:1px solid var(--border);font-size:.95rem}
 .certs li:last-child{border-bottom:0}
 .certs strong{font-weight:500;display:block}
+.certs strong a{color:inherit;text-decoration:underline;text-decoration-color:rgba(var(--gold-rgb),.6);text-underline-offset:3px}
+.certs strong a:hover{color:var(--gold-text)}
 .certs small{color:var(--muted);font-size:.84rem}
 .certs li>span{color:var(--muted);font-size:.85rem;white-space:nowrap}
 .podium b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:clamp(2.4rem,4.6vw,3.6rem);font-weight:600;line-height:1.05;color:var(--gold-text);direction:ltr;text-align:start}
@@ -966,11 +968,11 @@ var EPISODES = [
   { n:3, ar:'الروبوت بياكل إيه؟', en:'What does a robot eat?',
     arD:'البطارية جواها إيه؟ وإزاي بتزُق الكهربا من الموجب للسالب؟',
     enD:'What is inside a battery, and how does it push electricity from plus to minus?',
-    img:'images/series/cover-03.webp', url:'' },
+    img:'images/series/cover-03.webp', url:'https://www.youtube.com/shorts/x-LA-Gcm20I' },
   { n:4, ar:'يعني إيه Switch؟', en:'What is a switch?',
     arD:'إزاي زرار صغير بيفتح طريق الكهربا ويقفله؟',
     enD:'How does a small button open and close the path for electricity?',
-    img:'images/series/cover-04.webp', url:'' },
+    img:'images/series/cover-04.webp', url:'https://www.youtube.com/shorts/pBV5cw6kNoU' },
   { n:5, ar:'يعني إيه Breadboard؟', en:'What is a breadboard?',
     arD:'اللوحة أم الخروم دي جواها إيه؟ وليه اللي في نفس الصف واصلين ببعض؟',
     enD:'What is inside the board full of holes, and why are holes in the same row connected?',
@@ -1072,6 +1074,7 @@ var I18N = {
       c7k:'اللغات', c7v:'العربية (اللغة الأم) · الإنجليزية (B2)',
       certsT:'الشهادات والاعتمادات', devT:'تطوير مهني',
       certs: [
+        ['STEM.org Certified™ Master Trainer', 'STEM.org · STEM ID 900002604', '2026', 'https://stem.org/blockchain/900002604/'],
         ['Google Certified Educator Level 2', 'Google', '2026–2029'],
         ['Google Certified Educator Level 1', 'Google', '2025–2028'],
         ['Gemini Certified Educator', 'Google', '2025–2028'],
@@ -1216,6 +1219,7 @@ var I18N = {
       c7k:'Languages', c7v:'Arabic (native) · English (B2)',
       certsT:'Certifications', devT:'Professional development',
       certs: [
+        ['STEM.org Certified™ Master Trainer', 'STEM.org · STEM ID 900002604', '2026', 'https://stem.org/blockchain/900002604/'],
         ['Google Certified Educator Level 2', 'Google', '2026–2029'],
         ['Google Certified Educator Level 1', 'Google', '2025–2028'],
         ['Gemini Certified Educator', 'Google', '2025–2028'],
@@ -1370,7 +1374,9 @@ function build(){
   }).join('');
   ['certs','dev'].forEach(function(k){
     $('#' + k + 'List').innerHTML = I18N.ar.about[k].map(function(_,i){
-      return '<li><div><strong data-i18n="about.' + k + '.' + i + '.0"></strong><small data-i18n="about.' + k + '.' + i + '.1"></small></div><span class="ltr" data-i18n="about.' + k + '.' + i + '.2"></span></li>';
+      var u = I18N.ar.about[k][i][3];
+      var name = '<span data-i18n="about.' + k + '.' + i + '.0"></span>';
+      return '<li><div><strong>' + (u ? '<a href="' + u + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</strong><small data-i18n="about.' + k + '.' + i + '.1"></small></div><span class="ltr" data-i18n="about.' + k + '.' + i + '.2"></span></li>';
     }).join('');
   });
   $('#podium').innerHTML = I18N.ar.podium.map(function(_,i){
